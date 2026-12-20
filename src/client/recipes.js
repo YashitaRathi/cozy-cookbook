@@ -1,0 +1,85 @@
+function recipeIntro(v) {
+  return (
+    (v.description ? '<p class="recipeText">' + E(v.description) + '</p>' : '') +
+    (v.cook != null
+      ? '<small>Prep ' + E(v.prep) + ' min · Cooking ' + E(v.cook) + ' min</small>'
+      : '')
+  )
+}
+function utensilsFor(v) {
+  return Array.isArray(v.utensils)
+    ? v.utensils.filter((item) => typeof item === 'string' && item.trim())
+    : []
+}
+function method(v) {
+  const items = utensilsFor(v)
+  const checklist = items.length
+    ? '<h3>Utensils needed</h3>' +
+      items
+        .map((item) => '<label class="recipeText"><input type="checkbox"> ' + E(item) + '</label>')
+        .join('')
+    : ''
+  return (
+    checklist +
+    '<h3>Steps</h3><ol class="instructions">' +
+    instructions(v)
+      .map(
+        (x) =>
+          '<li><div class="recipeText">' +
+          E(x.text) +
+          '</div>' +
+          (x.photo ? cover(x) : '') +
+          '</li>',
+      )
+      .join('') +
+    '</ol>' +
+    (v.tips ? '<h3>Tips</h3><p class="recipeText tips">' + E(v.tips) + '</p>' : '')
+  )
+}
+function hasValue(value) {
+  return value != null && value !== ''
+}
+function macros(v) {
+  return nut
+    .map((k, i) =>
+      hasValue(v[k]) ? E(v[k]) + [' kcal', ' g protein', ' g carbs', ' g fat'][i] : '',
+    )
+    .filter(Boolean)
+    .join(' · ')
+}
+function confirmDelete(id) {
+  const recipe = find(id)
+  if (!recipe?.mine) return
+  const prompt = document.createElement('dialog')
+  prompt.className = 'deletePrompt'
+  prompt.setAttribute('aria-labelledby', 'deleteTitle')
+  prompt.innerHTML = `<h2 id="deleteTitle">Delete recipe?</h2>
+   <p>Deleting <strong>${E(V(recipe).title)}</strong> permanently removes its versions, reviews and attached notes. It also removes the recipe from everyone’s collections and meal plans.</p>
+   <p>Customized copies will stay in the cookbook.</p>
+   <div class="row wrap"><button autofocus>Cancel</button><button class="danger">${I('trash-2')}Delete permanently</button></div>
+   <p role="alert"></p>`
+  document.body.append(prompt)
+  prompt.onclose = () => prompt.remove()
+  prompt.querySelector('button').onclick = () => prompt.close()
+  const remove = prompt.querySelector('.danger')
+  remove.onclick = async () => {
+    remove.disabled = true
+    prompt.querySelector('button').disabled = true
+    try {
+      await api('deleteRecipe', null, id)
+      prompt.close()
+      if (S) {
+        D.close()
+        toast('Recipe deleted')
+      }
+    } catch (err) {
+      prompt.querySelector('[role=alert]').textContent = err.message
+      remove.disabled = false
+      prompt.querySelector('button').disabled = false
+    }
+  }
+  prompt.oncancel = (e) => {
+    if (remove.disabled) e.preventDefault()
+  }
+  prompt.showModal()
+}

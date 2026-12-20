@@ -1,0 +1,33 @@
+<svg aria-hidden="true" viewBox="0 0 520 169" class="garden" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<g id="elm"><path fill="#809362" d="M0 0C-48 1-16-94 0-90C18-93 42 3 0 0Z"/><path stroke="#455c3b" stroke-width="2" fill="none" d="M0 16L-1-63M0-17L13-37M0-30L-12-48"/></g>
+<g id="pane" stroke="#66503b" stroke-width="2"><path fill="#ffe2a0" d="M0 0h18v23H0z"/><path d="M9 0v23M0 11h18M-3 23h24"/></g>
+<g id="daisy"><path stroke="#476644" d="M0 0q3 28 10 48M2 22l-11-8" fill="none" stroke-width="2"/><path fill="#fef9e8" d="M0-4C-9-19-15-4-5-2C-22 0-9 13-3 5Q-2 19 4 5C15 14 18 1 6 0C19-9 5-15 0-4"/><circle r="4" fill="#e5ac40"/></g>
+<g id="lav"><path stroke="#587440" stroke-width="2" d="M0 0v79"/><path fill="#9070a8" d="M0 0q-9 10 0 14Q-16 7 0 23Q-17 14 0 32Q18 16 1 23Q16 7 1 15Q7 8 0 0"/></g>
+<g id="clump"><use href="#lav" transform="translate(8 12) rotate(-19)"/><use href="#lav" x="24"/><use href="#lav" transform="translate(52 18) rotate(19)"/><use href="#daisy" x="42" y="43"/><use href="#daisy" x="8" y="52"/></g>
+</defs>
+<rect width="520" height="169" fill="#f9efd9"/>
+<circle cx="346" cy="63" r="39" fill="#f6d386"/>
+<path fill="#fffaf0" d="M48 45q21-16 31-8q23-30 44 1q18-4 26 7ZM378 63q18-17 28-9q16-22 35 2l18 7Z"/>
+<path stroke="#655e46" fill="none" stroke-width="2" d="M175 36q8-2 11 5q3-9 10-9M204 22q5-1 9 5q3-6 9-6"/>
+<path fill="#bac699" d="M0 69Q82 58 248 127Q449 43 520 65V169H0Z"/>
+<path fill="#98ae7e" d="M0 134Q148 46 520 135V169H0Z"/>
+<use href="#elm" x="162" y="130"/><use href="#elm" transform="translate(126 130) scale(.69)"/><use href="#elm" transform="translate(359 126) scale(.73)"/>
+<path fill="#7c9760" d="M0 124Q350 146 520 90V169H0Z"/>
+<g stroke="#614c38" stroke-width="2" stroke-linejoin="round">
+<path fill="#d69b79" d="M281 77V34h15v43M279 34v-6h20v6Z"/>
+<path fill="#fff2ce" d="M197 131V87l35-41h72l19 39v46Z"/>
+<path fill="#bd684a" d="M230 45h78l23 45H190Z"/>
+<path stroke="#934a37" fill="none" d="M232 58h82M226 68h94M230 79h95"/>
+<path fill="#fff6df" d="M197 130V90l35-41 35 41v40"/>
+<path fill="#c3694b" d="M186 92l45-52 45 52h-10l-35-40-35 40Z"/>
+<path fill="#769469" d="M220 131v-25a12 12 0 0 1 24 0v25Z"/>
+<circle cx="239" cy="116" r="1"/><circle cx="231" cy="77" r="7" fill="#ffdd93"/>
+<use href="#pane" x="285" y="97"/>
+</g>
+<path fill="#516f44" d="M0 169V87q41-11 57 27q29-34 55 5q25-11 40 7q25-25 41-6q16-9 25 14H0M249 135q12-19 26-8q23-15 40-2q13-23 44-12q27-39 58-3q30-54 59-12q21-31 44-27v98H249Z"/>
+<path fill="#59794c" d="M0 140Q115 114 234 143Q446 110 520 128v41H0Z"/>
+<path fill="#edd5a7" d="M220 131q-6 13 27 15q45 3-4 23h78q9-21-52-26q-28-3-25-12Z"/>
+<use href="#clump" x="8" y="74"/><use href="#clump" x="75" y="104"/><use href="#clump" x="413" y="91"/><use href="#clump" x="463" y="65"/>
+<use href="#daisy" x="46" y="149"/><use href="#daisy" x="151" y="143"/><use href="#daisy" x="183" y="157"/><use href="#daisy" x="386" y="147"/><use href="#daisy" x="495" y="150"/>
+</svg>

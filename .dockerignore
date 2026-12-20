@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!build.js
+!server.js
+!package.json
+!src/
+!src/**
+!assets/
+!assets/**

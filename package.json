@@ -1,0 +1,12 @@
+{
+  "name": "cozy-cookbook",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && node server.js",
+    "start": "node server.js",
+    "test": "node build.js && node tests/login.mjs && node tests/screens.cjs && node tests/migration.mjs"
+  }
+}

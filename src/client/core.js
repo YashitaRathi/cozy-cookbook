@@ -1,0 +1,142 @@
+let S,
+  P,
+  R,
+  page = 0,
+  q = '',
+  filter = {},
+  week = 0,
+  collection = '',
+  timer
+const $ = (s) => document.querySelector(s),
+  M = $('main'),
+  D = $('dialog'),
+  E = (s) =>
+    String(s ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('"', '&quot;'),
+  I = (x) => icons[x] || '',
+  B = (label, fn, icon = '', cls = '') =>
+    '<button type=button class="' +
+    cls +
+    '" onclick="' +
+    E(fn) +
+    '" aria-label="' +
+    E(label || icon) +
+    '">' +
+    I(icon) +
+    E(label) +
+    '</button>',
+  row = (x) => '<div class="row wrap">' + x + '</div>',
+  panel = (x) => '<div class=panel>' + x + '</div>',
+  V = (r) => r.versions.at(-1),
+  find = (id) => R.find((x) => x.id === id),
+  lines = (x) =>
+    x
+      .split('\n')
+      .map((y) => y.trim())
+      .filter(Boolean),
+  F = (k, l, v = '', type = 'text') =>
+    '<label>' +
+    l +
+    '<input name="' +
+    k +
+    '" type="' +
+    type +
+    '" value="' +
+    E(v) +
+    '" ' +
+    (type === 'number' ? 'min=0 step=any' : '') +
+    ' required></label>',
+  T = (k, l, v = '', req = true) =>
+    '<label>' +
+    l +
+    '<textarea name="' +
+    k +
+    '" ' +
+    (req ? 'required' : '') +
+    '>' +
+    E(v) +
+    '</textarea></label>',
+  sel = (k, opts, v) =>
+    '<select name="' +
+    k +
+    '">' +
+    opts.map((o) => '<option ' + (o === v ? 'selected' : '') + '>' + E(o) + '</option>').join('') +
+    '</select>',
+  form = (body, label, fn, secondary = '') =>
+    '<form onsubmit="event.preventDefault();(' +
+    E(fn) +
+    ')(Object.fromEntries(new FormData(this)),this)">' +
+    body +
+    formActions(label, secondary) +
+    '</form>'
+function formActions(label, secondary) {
+  const submit = '<button class=primary>' + label + '</button>'
+  return secondary ? '<div class="pairedActions">' + submit + secondary + '</div>' : submit
+}
+function pop(x, recipe = false) {
+  D.closedBy = recipe ? 'any' : 'closerequest'
+  D.innerHTML = B('', 'D.close()', 'x', 'close') + x
+  D.showModal()
+  D.scrollTop = 0
+}
+// Fallback for browsers without native dialog light dismissal.
+if (!('closedBy' in D)) {
+  let outsideStart = false
+  const outside = (e) => {
+    if (e.target !== D || D.closedBy !== 'any') return false
+    const rect = D.getBoundingClientRect()
+    return (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    )
+  }
+  D.onpointerdown = (e) => {
+    outsideStart = outside(e)
+  }
+  D.onclick = (e) => {
+    if (outsideStart && outside(e)) D.close()
+    outsideStart = false
+  }
+}
+function toast(x) {
+  $('#toast')?.remove()
+  let t = document.createElement('div')
+  t.id = 'toast'
+  t.textContent = x
+  ;(D.open ? D : document.body).append(t)
+  setTimeout(() => t.remove(), 2600)
+}
+async function request(action, data, id) {
+  let s = await fetch('/api', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, data, id }),
+  })
+    .then((x) => x.json())
+    .catch(() => ({ error: 'Connection failed. Try again.' }))
+  return s
+}
+async function api(action, data, id) {
+  let s = await request(action, data, id)
+  if (s.error) {
+    toast(s.error)
+    throw Error(s.error)
+  }
+  if (s.key) return s.key
+  if (s.login) {
+    welcome(s, 'Please sign in again.')
+    return
+  }
+  S = s
+  P = s.p
+  R = s.recipes
+  render()
+}
+async function save(msg) {
+  await api('personal', { ...P, notes: undefined })
+  if (msg) toast(msg)
+}

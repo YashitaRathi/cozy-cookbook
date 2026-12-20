@@ -1,0 +1,25 @@
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+const read = (path) => readFileSync(path, 'utf8')
+const icons = { ...JSON.parse(read('assets/icons.json')), cottage: read('assets/cottage.svg') }
+const shared = read('src/shared/groceries.js')
+const features = JSON.parse(read('src/client/features.json'))
+const client = [shared, ...features.map((name) => read('src/client/' + name + '.js'))].join('\n;\n')
+let css = read('src/client/styles.css')
+for (const font of ['nunito', 'playfair-display']) {
+  css = css.replace(
+    font.toUpperCase() + 'FONT',
+    readFileSync('assets/fonts/' + font + '.woff2').toString('base64'),
+  )
+}
+const html = read('src/client/index.html')
+  .replace('/* STYLES */', () => css)
+  .replace(
+    '/* CLIENT */',
+    () => 'const icons=' + JSON.stringify(icons) + ';\n' + client + '\n;startLogin()',
+  )
+mkdirSync('dist/server', { recursive: true })
+writeFileSync('dist/client.js', client)
+writeFileSync(
+  'dist/server/index.js',
+  ['const html=' + JSON.stringify(html) + ';', shared, read('src/server/worker.js')].join('\n'),
+)

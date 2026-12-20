@@ -1,0 +1,178 @@
+R = recipes
+P = { collections: { Favorites: [] }, notes: {}, list: [], plan: {}, log: [] }
+S = { admin: true, news: [], users: [], name: 'Me' }
+if (!ribbon(R[0]).includes('aria-pressed="false"')) throw Error('Unsaved state')
+P.collections.Favorites.push(R[0].id)
+if (!ribbon(R[0]).includes('aria-pressed="true"')) throw Error('Saved state')
+go(0)
+if (!M.innerHTML.includes("favorite('" + '11' + "')")) throw Error('Favorite action')
+go(2)
+if (!M.innerHTML.includes('Your basket is empty') || M.innerHTML.includes('Clear checked'))
+  throw Error('Empty basket')
+P.list = [
+  { item: 'Eggs', done: true },
+  { item: 'Milk & honey', count: 2 },
+]
+shopping()
+if (
+  !M.innerHTML.includes('1 of 2 checked') ||
+  !M.innerHTML.includes('<b>2</b>') ||
+  !M.innerHTML.includes('checkGrocery(1,this.checked)') ||
+  M.innerHTML.indexOf('Milk &amp; honey') > M.innerHTML.indexOf('Eggs')
+)
+  throw Error('Basket grouping')
+P.list = [{ item: 'Milk', quantity: '500 ml' }]
+const additions = newGroceries(['2 cups milk', '3 cloves garlic', 'Garlic'])
+if (
+  additions.length !== 1 ||
+  additions[0].item !== 'garlic' ||
+  additions[0].quantity !== '3 cloves' ||
+  P.list[0].quantity !== '500 ml'
+)
+  throw Error('Duplicate shopping products')
+if (groceryParts({ item: 'Milk', count: 2 }).quantity !== '2') throw Error('Legacy multiplier')
+P.list = []
+go(0)
+P.pantry = [
+  { name: 'Tomato', group: 'Vegetables' },
+  { name: 'Butter', group: 'Dairy & eggs' },
+]
+const pantryRows = ingredientRows({
+  parts: [
+    { section: true, text: 'Butter' },
+    { text: '2 tomatoes, chopped' },
+    { text: '1 tbsp butter' },
+    { text: 'Peanut butter' },
+  ],
+})
+if (
+  (pantryRows.match(/ checked/g) || []).length !== 2 ||
+  pantryRows.includes('Peanut butter" checked')
+)
+  throw Error('Pantry ingredient matching')
+P.pantry = []
+R[1].mine = true
+P.collections['My Recipes'] = [R[0].id]
+if (
+  !shelfIds(MY_RECIPES).has(R[1].id) ||
+  shelfIds(MY_RECIPES).size !== 1 ||
+  shelfIds('').size !== 2
+)
+  throw Error('Automatic shelf')
+if (shelfIds('My Recipes').has(R[1].id) || !shelfFolders().includes('My Recipes (custom)'))
+  throw Error('Custom collection collision')
+R[1].hidden = true
+if (shelfIds(MY_RECIPES).size) throw Error('Hidden recipes on shelf')
+R[1].hidden = false
+go(0)
+quick(4)
+if (filter.meal !== 'Breakfast' || !filterSummary().includes('Breakfast'))
+  throw Error('Meal filter')
+filter.time = '10'
+resetFilters()
+if (activeFilters() || filterSummary()) throw Error('Clear all filters')
+if (
+  validFolder('favorites') ||
+  validFolder('My Recipes') ||
+  validFolder('__proto__') ||
+  !validFolder('Dinners')
+)
+  throw Error('Collection names')
+go(3, 'Favorites')
+if (customFolder()) throw Error('Protected favorites')
+P.collections.Dinners = ['11']
+go(3, 'Dinners')
+if (!shelfFolders().includes('Edit collection') || !validFolder('Dinners', 'Dinners'))
+  throw Error('Custom collection editing')
+editCollection()
+if (!D.innerHTML.includes('Delete collection') || !D.innerHTML.includes('value="11" checked'))
+  throw Error('Collection editor')
+const entry = { id: R[0].id, meal: 'Lunch' }
+P.plan = {
+  '2026-12-27': [entry],
+  '2026-12-28': [entry, entry],
+  '2027-01-03': [entry],
+  '2027-01-04': [entry],
+}
+const selected = plannedWeek('2026-12-28').flatMap((d) => d.entries)
+if (selected.length !== 3 || plannedTotals(selected).kcal !== 3 * Number(V(R[0]).kcal))
+  throw Error('Selected week totals')
+if (
+  plannedTotals([{ v: { protein: '0' } }, { v: null }]).protein !== 0 ||
+  plannedTotals([{ v: null }]).kcal !== undefined
+)
+  throw Error('Unknown values')
+P.plan = {}
+for (let i = 0; i < 6; i++) go(i)
+P.notes['11'] = 'Use <less> salt'
+myNotes()
+if (!D.innerHTML.includes('Use &lt;less> salt') || !D.innerHTML.includes('sticky'))
+  throw Error('Existing private note')
+detail('11')
+edit()
+edit('11', true)
+historyView('11')
+schedule('11')
+filters()
+pantry()
+match({ items: 'shrimp' })
+profile()
+news()
+collect('11')
+edit('11')
+if (!D.innerHTML.includes('200 g spaghetti') || !D.innerHTML.includes('Step'.toLowerCase() + ' 3'))
+  throw Error('Legacy rows missing')
+for (const label of [
+  'Short description',
+  'Cooking time (min)',
+  'Add ingredient',
+  'Add utensil',
+  'Add step',
+  'Tips',
+]) {
+  if (!D.innerHTML.includes(label)) throw Error('Missing ' + label)
+}
+for (const key of nut) {
+  const input = D.innerHTML.split('name="' + key + '"')[1]?.split('>')[0]
+  if (!input || input.includes('required')) throw Error('Nutrition should be optional ' + key)
+}
+if (
+  meta({ kcal: '' }).includes('kcal') ||
+  !meta({ kcal: 0 }).includes('0 kcal') ||
+  macros({ protein: 12 }) !== '12 g protein'
+)
+  throw Error('Partial nutrition')
+const stepField = recipeLine('step')
+if (!stepField.includes('rows="1"') || !stepField.includes('input hidden type="file"'))
+  throw Error('Compact step editor')
+const coldRecipe = V(find('11'))
+Object.assign(coldRecipe, { cold: true, prep: 5, cook: 12, time: 17 })
+edit('11')
+const cookInput = D.innerHTML.split('name="cook"')[1].split('>')[0]
+if (cookInput.includes('disabled') || !cookInput.includes('value="12"'))
+  throw Error('No cooking time field')
+const output = {},
+  elements = { cold: { value: 'No cooking' }, prep: { value: '5' }, cook: { value: '12' } }
+updateTimes({ elements, querySelector: () => output })
+if (output.textContent !== '17 min total') throw Error('No cooking total')
+const custom = {
+  parts: [{ text: 'Sauce', section: true }, { text: 'Basil' }],
+  instructions: [{ text: 'Stir' }, { text: 'Serve' }],
+  tips: 'Serve warm',
+}
+if (!method(custom).includes('Serve warm') || recipeParts(custom).length !== 2)
+  throw Error('Structured recipe')
+if (method(custom).includes('Utensils needed')) throw Error('Empty utensils list')
+custom.utensils = ['Pan & lid', 'Spatula']
+if (!method(custom).includes('Pan &amp; lid') || !method(custom).includes('Spatula'))
+  throw Error('Missing utensils')
+welcome({ setup: true })
+if (M.innerHTML.includes('email') || !M.innerHTML.includes('Create admin account'))
+  throw Error('Admin setup')
+welcome({})
+if (
+  !M.innerHTML.includes('type="password"') ||
+  !M.innerHTML.includes('name="name"') ||
+  M.innerHTML.includes('type="email"')
+)
+  throw Error('Login')

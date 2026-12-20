@@ -1,0 +1,18 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY build.js ./
+COPY src ./src
+COPY assets ./assets
+RUN node build.js
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production PORT=4173
+RUN mkdir /data && chown node:node /data
+COPY --from=build /app/dist ./dist
+COPY package.json server.js ./
+RUN chmod -R a+rX /app
+USER node
+EXPOSE 4173
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD wget -q -O - http://127.0.0.1:4173/healthz || exit 1
+CMD ["node","server.js"]
