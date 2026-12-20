@@ -117,7 +117,7 @@ function historyView(id) {
               "detail('" + id + "'," + i + ')',
             ) +
               (x.date ? new Date(x.date).toLocaleString() : '') +
-              ((r.mine || S.admin) && x !== V(r)
+              ((r.mine) && x !== V(r)
                 ? B('Restore', "restore('" + id + "'," + i + ')')
                 : ''),
           ),

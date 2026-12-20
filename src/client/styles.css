@@ -1189,7 +1189,8 @@ main:has(.welcome) {
   width: 100%;
   display: block;
 }
-.entry label[for='loginName'],
+.entry label[for='loginEmail'],
+.entry label[for='displayName'],
 .entry label[for='pass'] {
   margin-bottom: 5px;
 }
@@ -1242,7 +1243,8 @@ main:has(.welcome) {
     height: 48px;
   }
 }
-.entry #loginName {
+.entry #loginEmail,
+.entry #displayName {
   width: 100%;
   display: block;
   text-align: left;
@@ -2611,4 +2613,17 @@ dialog button[hidden] {
 .opening svg {
   width: 96px;
   height: 96px;
+}
+
+.accountLinks {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.accountLinks .plain {
+  white-space: normal;
+  color: var(--plum);
+}
+.accountLinks .mint {
+  width: 100%;
 }

@@ -6,14 +6,11 @@ import { createHash } from 'node:crypto'
 const production = process.env.NODE_ENV === 'production'
 const dir = production ? '/data' : '.portfolio-data'
 const origin = production ? new URL(process.env.APP_URL) : null
-const setupKey = production ? process.env.SETUP_KEY : undefined
 if (
   production &&
   (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.username || origin.password)
 )
   throw Error('Set APP_URL to the public HTTPS origin')
-if (production && (!setupKey || setupKey.length < 32))
-  throw Error('Set a random SETUP_KEY of at least 32 characters')
 mkdirSync(dir, { recursive: true, mode: 0o700 })
 function filename(key) {
   if (key === 'book') return dir + '/book.json'
@@ -48,8 +45,8 @@ const BUCKET = {
 const stored = get('book')
 if (stored) {
   const book = stored.json()
-  if (book.users.some((user) => Object.hasOwn(user, 'email'))) {
-    for (const user of book.users) delete user.email
+  if (book.users.some((user) => Object.hasOwn(user, 'admin'))) {
+    for (const user of book.users) delete user.admin
     if (!BUCKET.put('book', JSON.stringify(book), { onlyIf: { etagMatches: stored.etag } })) {
       throw Error('Cookbook changed during account migration. Restart to retry.')
     }
@@ -91,7 +88,7 @@ http
         headers: req.headers,
         body: size ? Buffer.concat(parts) : undefined,
       })
-      const reply = await app.fetch(request, { BUCKET, setupKey })
+      const reply = await app.fetch(request, { BUCKET })
       res.setHeader('X-Content-Type-Options', 'nosniff')
       res.setHeader('X-Frame-Options', 'DENY')
       res.setHeader('Referrer-Policy', 'same-origin')

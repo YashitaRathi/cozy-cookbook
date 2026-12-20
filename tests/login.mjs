@@ -16,28 +16,30 @@ async function call(action, data, cookie = '', id) {
   )
   return { ...(await response.json()), cookie: response.headers.get('set-cookie')?.split(';')[0] }
 }
-const admin = { name: 'Owner', password: 'example12345' }
-const member = { name: 'Friend', password: 'another12345' }
-assert((await call('identify')).setup)
+const owner = { name: 'Owner', email: 'owner@example.org', password: 'example12345' }
+const member = { name: 'Friend', email: 'friend@example.org', password: 'another12345' }
+assert(!(await call('identify')).signedIn)
 assert(!(await call('open')).recipes)
-const a = (await call('setup', admin)).cookie
+assert((await call('setup', owner)).error)
+assert((await call('register', { ...owner, email: 'invalid' })).error)
+const a = (await call('register', owner)).cookie
 assert(a)
-assert((await call('setup', member)).error)
-assert((await call('open', null, a)).admin)
-assert.deepEqual((await call('open', null, a)).recipes, [])
+const account = await call('open', null, a)
+assert.equal(account.email, owner.email)
+assert(!('admin' in account || 'users' in account))
+assert.deepEqual(account.recipes, [])
 const original = (await call('save', { title: 'Home recipe' }, a)).recipes[0]
 await call('personal', { notes: { 11: 'secret' } }, a)
-const added = await call('invite', member, a)
-const memberId = added.users.find((x) => x.loginName === member.name).uid
-assert(memberId)
-assert(!added.users.some((x) => 'email' in x))
-assert(!JSON.parse(book).users.some((x) => 'email' in x))
-assert(!book.includes(member.password) && !book.includes(admin.password))
+assert((await call('invite', member, a)).error)
+assert((await call('register', member)).cookie)
+assert(!book.includes(member.password) && !book.includes(owner.password))
 assert((await call('login', { ...member, password: 'wrong' })).error)
 assert((await call('login', { password: member.password })).error)
-assert((await call('invite', { ...member, name: ' FRIEND ' }, a)).error)
-const b = (await call('login', { name: '  fRiEnD ', password: member.password })).cookie
+assert((await call('register', { ...member, email: ' FRIEND@example.org ' })).error)
+const b = (await call('login', { email: '  fRiEnD@example.org ', password: member.password }))
+  .cookie
 assert(b)
+assert(!JSON.stringify(await call('open', null, b)).includes(owner.email))
 const pantry = [{ name: 'Garlic', group: 'Vegetables' }]
 const personal = (await call('open', null, a)).p
 await call('addStock', pantry, a)
@@ -119,6 +121,7 @@ assert((await call('deleteReview', posted.reviewId, b, r.id)).error)
 assert((await call('review', { text: 'oops', rating: 6 }, b, r.id)).error)
 assert.equal((await call('deleteReview', posted.reviewId, a, r.id)).recipes[0].reviews.length, 0)
 const legacyBook = JSON.parse(book)
+legacyBook.users[1].loginName = member.name
 legacyBook.recipes[0].reviews = [
   { name: member.name, text: 'old', rating: '3' },
   { name: 'Unknown', text: 'other', rating: '5' },
@@ -130,36 +133,28 @@ await call('name', 'Unknown', b)
 assert((await call('deleteReview', unknown.reviewId, b, r.id)).error)
 assert.equal((await call('deleteReview', mine.reviewId, b, r.id)).recipes[0].reviews.length, 1)
 assert.equal((await call('deleteRecipe', null, b, r.id)).recipes.length, 0)
-await call('reset', { password: 'replacement123' }, a, memberId)
-assert(!(await call('open', null, b)).recipes)
-assert((await call('login', member)).error)
-member.password = 'replacement123'
-const c = (await call('login', member)).cookie
-assert(c)
-await call('toggle', null, a, memberId)
-assert(!(await call('open', null, c)).recipes)
-assert((await call('login', member)).error)
+assert((await call('reset', { password: 'replacement123' }, a)).error)
+assert((await call('toggle', null, a)).error)
 await call('logout', null, a)
 assert(!(await call('open', null, a)).recipes)
 const old = JSON.parse(book)
-for (const user of old.users) {
-  delete user.loginName
-  user.name = 'Same Name'
-  user.disabled = false
-}
+delete old.users[0].email
+old.users[0].admin = true
+old.users[0].loginName = 'Original name'
 book = JSON.stringify(old)
-const first = await call('login', { name: 'same   name', password: admin.password })
-assert((await call('open', null, first.cookie)).admin)
-assert((await call('login', { name: 'Same Name', password: member.password })).error)
-const second = await call('login', { name: 'Same Name 2', password: member.password })
-assert(second.cookie)
-await call('name', 'Different', second.cookie)
-assert((await call('login', { name: 'same name 2', password: member.password })).cookie)
-
+assert((await call('identify')).legacy)
+const link = { ...owner, name: 'original name' }
+assert((await call('linkEmail', { ...link, password: 'bad' })).error)
+assert((await call('linkEmail', { ...link, email: member.email })).error)
+const linked = await call('linkEmail', link)
+assert(linked.cookie)
+assert(!(await call('identify')).legacy)
+assert.equal((await call('open', null, linked.cookie)).p.notes[11], 'secret')
+assert((await call('linkEmail', link)).error)
+assert((await call('login', owner)).cookie)
 book = undefined
-const cook = (await call('setup', admin)).cookie
-await call('invite', member, cook)
-const guest = (await call('login', member)).cookie
+const cook = (await call('register', owner)).cookie
+const guest = (await call('register', member)).cookie
 const dishes = []
 for (let i = 0; i < 5; i++)
   dishes.push((await call('save', { title: 'Dish ' + i }, cook)).recipes[0].id)
@@ -181,5 +176,6 @@ assert.equal(chef.count, 6)
 assert.equal(chef.top.length, 3)
 assert.equal(chef.top[2].id, dishes[1])
 assert(!('loginName' in chef))
-assert.deepEqual((await call('hide', null, cook, sixth.recipes[0].id)).chefs, [])
+assert((await call('hide', null, cook, sixth.recipes[0].id)).error)
+assert.deepEqual((await call('deleteRecipe', null, cook, sixth.recipes[0].id)).chefs, [])
 console.log('Login tests passed')

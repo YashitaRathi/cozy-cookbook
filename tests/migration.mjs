@@ -10,7 +10,7 @@ const dir = mkdtempSync(join(tmpdir(), 'cozy-migration-'))
 const file = join(dir, '.portfolio-data', 'book.json')
 const original = {
   users: [
-    { uid: 'one', name: 'Owner', pass: 'hash', admin: true },
+    { uid: 'one', name: 'Owner', pass: 'hash', email: 'one@example.org' },
     { uid: 'two', name: 'Friend', disabled: true },
   ],
   recipes: [{ title: 'Soup' }],
@@ -21,7 +21,7 @@ writeFileSync(
   file,
   JSON.stringify({
     ...original,
-    users: original.users.map((u) => ({ ...u, email: u.uid + '@example.org' })),
+    users: original.users.map((u) => ({ ...u, admin: u.uid === 'one' })),
   }),
 )
 try {

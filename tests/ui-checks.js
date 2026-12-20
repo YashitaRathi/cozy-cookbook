@@ -1,6 +1,6 @@
 R = recipes
 P = { collections: { Favorites: [] }, notes: {}, list: [], plan: {}, log: [] }
-S = { admin: true, news: [], users: [], name: 'Me' }
+S = { news: [], users: [], name: 'Me' }
 if (!ribbon(R[0]).includes('aria-pressed="false"')) throw Error('Unsaved state')
 P.collections.Favorites.push(R[0].id)
 if (!ribbon(R[0]).includes('aria-pressed="true"')) throw Error('Saved state')
@@ -103,7 +103,7 @@ if (
 )
   throw Error('Unknown values')
 P.plan = {}
-for (let i = 0; i < 6; i++) go(i)
+for (let i = 0; i < 5; i++) go(i)
 P.notes['11'] = 'Use <less> salt'
 myNotes()
 if (!D.innerHTML.includes('Use &lt;less> salt') || !D.innerHTML.includes('sticky'))
@@ -166,13 +166,13 @@ if (method(custom).includes('Utensils needed')) throw Error('Empty utensils list
 custom.utensils = ['Pan & lid', 'Spatula']
 if (!method(custom).includes('Pan &amp; lid') || !method(custom).includes('Spatula'))
   throw Error('Missing utensils')
-welcome({ setup: true })
-if (M.innerHTML.includes('email') || !M.innerHTML.includes('Create admin account'))
-  throw Error('Admin setup')
+welcome({ mode: 'register' })
+if (!M.innerHTML.includes('Create account') || !M.innerHTML.includes('name="name"'))
+  throw Error('Registration')
 welcome({})
 if (
   !M.innerHTML.includes('type="password"') ||
-  !M.innerHTML.includes('name="name"') ||
-  M.innerHTML.includes('type="email"')
+  !M.innerHTML.includes('type="email"') ||
+  M.innerHTML.includes('admin')
 )
-  throw Error('Login')
+  throw Error('Email sign-in')

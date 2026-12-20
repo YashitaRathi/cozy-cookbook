@@ -22,7 +22,7 @@ function detail(id, n) {
       row(
         B('Add my own twist', 'edit(' + j + ',true)', 'copy', 'mint') +
           B('Save', 'collect(' + j + ')', 'bookmark') +
-          (r.mine || S.admin ? B('Edit', 'edit(' + j + ')', 'pencil') : '') +
+          (r.mine ? B('Edit', 'edit(' + j + ')', 'pencil') : '') +
           (base ? B('Source recipe', "detail('" + base.id + "')") : '') +
           B('History', 'historyView(' + j + ')', 'history') +
           (r.mine && n == null

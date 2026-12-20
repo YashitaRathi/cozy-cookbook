@@ -91,14 +91,13 @@ function render() {
         : writeRecipe
   M.innerHTML =
     '<div class="row between"><h1>' +
-    [...nav, 'Nutrition', 'Admin'][page] +
+    [...nav, 'Nutrition'][page] +
     I('flowers') +
     '</h1>' +
     actions +
     '</div>'
   if (page === 1) return planner()
   if (page === 4) return nutrition()
-  if (page === 5) return admin()
   if (page === 3) M.innerHTML += shelfFolders()
   M.innerHTML +=
     '<div class=tools><div class=search>' +

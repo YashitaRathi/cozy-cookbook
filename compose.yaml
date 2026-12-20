@@ -4,7 +4,6 @@ services:
     restart: unless-stopped
     environment:
       APP_URL: ${APP_URL:?Set the public HTTPS origin}
-      SETUP_KEY: ${SETUP_KEY:?Set a private random setup key}
     expose:
       - "4173"
     volumes:

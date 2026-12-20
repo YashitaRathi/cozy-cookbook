@@ -69,7 +69,7 @@ async function member(d) {
   return {
     uid: uuid(),
     name: d.name.trim(),
-    loginName: cleanName(d.name),
+    email: emailKey(d.email),
     salt,
     pass: await hash(d.password, salt),
   }
@@ -82,8 +82,8 @@ function assignLoginNames(users) {
   const used = new Set(users.filter((x) => x.loginName).map((x) => nameKey(x.loginName)))
   const reserved = new Set(users.map((x) => nameKey(x.name)))
   for (const x of users) {
-    if (x.loginName) continue
-    const base = cleanName(x.name) || (x.admin ? 'Admin' : 'Member')
+    if (x.loginName || x.email) continue
+    const base = cleanName(x.name) || 'Member'
     let login = base,
       suffix = 2
     if (used.has(nameKey(login))) {
@@ -95,9 +95,25 @@ function assignLoginNames(users) {
     used.add(nameKey(login))
   }
 }
+const emailKey = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '')
+function validEmail(email) {
+  const [local, domain, ...extra] = email.split('@')
+  return (
+    email.length <= 254 &&
+    !extra.length &&
+    local.length > 0 &&
+    local.length <= 64 &&
+    /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local) &&
+    !local.startsWith('.') &&
+    !local.endsWith('.') &&
+    !local.includes('..') &&
+    domain?.includes('.') &&
+    domain.split('.').every((part) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part))
+  )
+}
 const attempts = new Map()
 export default {
-  async fetch(req, { BUCKET: b, setupKey }) {
+  async fetch(req, { BUCKET: b }) {
     const url = new URL(req.url),
       path = url.pathname
     if (path === '/favicon.svg')
@@ -115,7 +131,9 @@ export default {
       now = Date.now()
     assignLoginNames(users)
     db.sessions = (db.sessions || []).filter((s) => s.until > now)
-    const token = req.headers.get('cookie')?.match(/(?:^|;\s*)cozy_portfolio=([a-f0-9-]{36})(?:;|$)/)?.[1]
+    const token = req.headers
+      .get('cookie')
+      ?.match(/(?:^|;\s*)cozy_portfolio=([a-f0-9-]{36})(?:;|$)/)?.[1]
     const key = token ? await digest(token) : null
     const session = db.sessions.find((s) => s.key === key)
     let u = users.find((x) => x.uid === session?.uid && !x.disabled)
@@ -153,45 +171,59 @@ export default {
     const attrs =
       '; Path=/; HttpOnly; SameSite=Strict' + (url.protocol === 'https:' ? '; Secure' : '')
     if (a === 'identify')
-      return json({ setup: !users.length, needsKey: !users.length && !!setupKey, signedIn: !!u })
+      return json({ legacy: users.some((x) => !x.email && !x.disabled), signedIn: !!u })
     if (a === 'logout') {
       db.sessions = db.sessions.filter((s) => s.key !== key)
       if (session && !(await write())) return bad('Please try signing out again.')
       cookie = 'cozy_portfolio=; Max-Age=0' + attrs
       return json({ login: true })
     }
-    if (a === 'setup' || a === 'login') {
-      if (a === 'setup') {
-        if (
-          setupKey &&
-          (typeof d?.setupKey !== 'string' ||
-            !equal(await digest(setupKey), await digest(d.setupKey)))
-        )
-          return bad('Enter the setup key from your Coolify settings.')
-        if (users.length) return bad('An admin already exists. Refresh to sign in.')
-        if (!valid(d)) return bad('Enter a name and a password with 10 to 256 characters.')
-        u = { ...(await member(d)), admin: true }
+    if (['setup', 'invite', 'reset', 'toggle', 'hide'].includes(a))
+      return bad('This action is unavailable.')
+    if (['register', 'login', 'linkEmail'].includes(a)) {
+      const email = emailKey(d?.email)
+      if (!validEmail(email)) return bad('Enter a valid email address.')
+      const linking = a === 'linkEmail'
+      const login = linking ? 'legacy:' + nameKey(d.name).slice(0, 256) : email
+      for (const [k, v] of attempts) if (v.until <= now) attempts.delete(k)
+      const limit = attempts.get(login) || { count: 0, until: now + 60000 }
+      attempts.set(login, limit)
+      if (++limit.count > 6) return bad('Too many attempts. Try again in a minute.')
+      const existing = users.find((x) => emailKey(x.email) === email)
+      if (a === 'register') {
+        if (!valid(d) || d.name.trim().length > 80)
+          return bad('Enter a display name and a password with 10 to 256 characters.')
+        if (existing) return bad('This email is already in use. Try signing in.')
+        u = await member(d)
         users.push(u)
       } else {
-        const login = nameKey(d?.name)
-        for (const [k, v] of attempts) if (v.until <= now) attempts.delete(k)
-        const limit = attempts.get(login) || { count: 0, until: now + 60000 }
-        attempts.set(login, limit)
-        if (++limit.count > 6) return bad('Too many attempts. Try again in a minute.')
-        u = users.find((x) => nameKey(x.loginName) === login && !x.disabled)
+        u = linking
+          ? users.find((x) => !x.email && x.loginName && nameKey(x.loginName) === nameKey(d.name))
+          : existing
         const candidate = await hash(String(d?.password || '').slice(0, 257), u?.salt || uuid())
-        if (!u || !equal(candidate, u.pass)) return bad('Check your name and password.')
-        attempts.delete(login)
+        if (!u || u.disabled || !equal(candidate, u.pass))
+          return bad(
+            linking
+              ? 'Check your previous sign-in name and password.'
+              : 'Check your email and password.',
+          )
+        if (linking) {
+          if (existing) return bad('This email is already in use.')
+          u.email = email
+          db.sessions = db.sessions.filter((x) => x.uid !== u.uid)
+        }
       }
+      attempts.delete(login)
       const fresh = uuid(),
         seconds = d.remember === true ? 2592000 : 43200
       db.sessions = db.sessions.filter((s) => s.key !== key)
       db.sessions.push({ uid: u.uid, key: await digest(fresh), until: now + seconds * 1000 })
       if (!(await write())) return bad('Another update arrived. Refresh and retry.')
-      cookie = 'cozy_portfolio=' + fresh + attrs + (d.remember === true ? '; Max-Age=' + seconds : '')
+      cookie =
+        'cozy_portfolio=' + fresh + attrs + (d.remember === true ? '; Max-Age=' + seconds : '')
       return json({ signedIn: true })
     }
-    if (!u) return json({ login: true, setup: !users.length })
+    if (!u) return json({ login: true, legacy: users.some((x) => !x.email && !x.disabled) })
     const uid = u.uid
     // Resolve legacy reviews once, before any profile or membership changes.
     let upgradeReviews = false
@@ -217,8 +249,7 @@ export default {
     u.news ??= []
     const upgradePosts = u.news.some((post) => !post.postId)
     if (upgradePosts) for (const post of u.news) post.postId ??= uuid()
-    let admin = u.admin,
-      own = r && (admin || r.owner === uid),
+    const own = r && r.owner === uid,
       notify = (kind, reviewId) => {
         const post = {
           postId: uuid(),
@@ -233,28 +264,6 @@ export default {
         for (const recipient of users)
           if (recipient !== u) recipient.news = [post, ...(recipient.news || [])].slice(0, 60)
       }
-    if (a === 'invite' && admin) {
-      if (!valid(d)) return bad('Use a name and a password with 10 to 256 characters.')
-      if (users.some((x) => nameKey(x.loginName) === nameKey(d.name)))
-        return bad('That sign-in name is taken. Try adding a surname or initial.')
-      users.push(await member(d))
-    }
-    if (a === 'reset' && admin) {
-      const x = users.find((x) => x.uid === id && !x.admin)
-      if (!x || !valid({ ...x, password: d.password }))
-        return bad('Use a password with 10 to 256 characters.')
-      x.salt = uuid()
-      x.pass = await hash(d.password, x.salt)
-      db.sessions = db.sessions.filter((s) => s.uid !== x.uid)
-      attempts.delete(nameKey(x.loginName))
-    }
-    if (a === 'toggle' && admin) {
-      const x = users.find((x) => x.uid === id && !x.admin)
-      if (x) {
-        x.disabled = !x.disabled
-        db.sessions = db.sessions.filter((s) => s.uid !== x.uid)
-      }
-    }
     if (a === 'profile') {
       if (!cleanName(d?.name)) return bad('Enter a display name.')
       if (typeof d.bio !== 'string' || d.bio.length > 240)
@@ -420,7 +429,6 @@ export default {
         }
       }
     }
-    if (a === 'hide' && own) r.hidden = !r.hidden
     if ((a !== 'open' || upgradePosts || upgradeReviews) && !(await write()))
       return bad('Another update arrived. Refresh and retry.')
     return json({
@@ -428,21 +436,11 @@ export default {
       bio: u.bio || '',
       chefs: popularChefs(users, rs),
       name: u.name,
-      loginName: u.loginName,
-      admin,
+      email: u.email,
       news: u.news,
       p: u.personal,
-      users: admin
-        ? users.map(({ uid, name, loginName, disabled, admin }) => ({
-            uid,
-            name,
-            loginName,
-            disabled,
-            admin,
-          }))
-        : [],
       recipes: rs
-        .filter((x) => x.owner !== 'seed' && (admin || !x.hidden))
+        .filter((x) => x.owner !== 'seed' && !x.hidden)
         .map(({ owner, ...x }) => ({
           ...x,
           mine: owner === uid,

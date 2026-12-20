@@ -26,7 +26,7 @@ function chefPage() {
 }
 function profile() {
   pop(
-    `<h2>My profile</h2><p>Sign-in name <strong>${E(S.loginName)}</strong></p>
+    `<h2>My profile</h2><p>Email <strong>${E(S.email || 'Sign out to link your email')}</strong></p>
  <form class="profileForm" onsubmit="event.preventDefault();saveProfile(this)">
    <div class="chefIdentity">
      <div class="chefPortrait">${portrait(S)}</div>
@@ -42,8 +42,7 @@ function profile() {
       row(
         B('Nutrition', 'go(4)', 'chart-pie') +
           B('My Recipes', 'go(3,MY_RECIPES)', 'book-open') +
-          B('Sign out', 'signOut()') +
-          (S.admin ? B('Admin', 'go(5)', 'shield') : ''),
+          B('Sign out', 'signOut()'),
       ),
   )
 }
