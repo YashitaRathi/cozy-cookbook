@@ -2627,3 +2627,18 @@ dialog button[hidden] {
 .accountLinks .mint {
   width: 100%;
 }
+.entry [hidden], .entry #mailStatus:empty {
+  display: none;
+}
+.entry #mailStatus {
+  margin: 12px 0;
+  font-size: 15px;
+}
+.entry #mailCode {
+  letter-spacing: .15em;
+  margin-top: 5px;
+}
+.entry #resend {
+  margin: 8px auto 0;
+  color: #66368d;
+}

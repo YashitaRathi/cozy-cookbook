@@ -1,7 +1,9 @@
+import { mailer } from './src/server/mail.js'
 import app from './dist/server/index.js'
 import http from 'node:http'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+const sendCode = mailer(process.env)
 
 const production = process.env.NODE_ENV === 'production'
 const dir = production ? '/data' : '.portfolio-data'
@@ -88,7 +90,7 @@ http
         headers: req.headers,
         body: size ? Buffer.concat(parts) : undefined,
       })
-      const reply = await app.fetch(request, { BUCKET })
+      const reply = await app.fetch(request, { BUCKET, sendCode })
       res.setHeader('X-Content-Type-Options', 'nosniff')
       res.setHeader('X-Frame-Options', 'DENY')
       res.setHeader('Referrer-Policy', 'same-origin')

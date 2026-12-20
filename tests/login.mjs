@@ -1,5 +1,17 @@
 import app from '../dist/server/index.js'
 import assert from 'node:assert/strict'
+const messages = []
+async function sendCode(email, purpose, code) {
+  messages.push({ email, purpose, code })
+}
+async function verify(action, data) {
+  const first = await call(action, data)
+  assert(first.pending && !first.cookie)
+  const { email, code } = messages.at(-1)
+  assert.equal(email, data.email)
+  assert(!JSON.stringify(first).includes(code))
+  return call(action, { ...data, code })
+}
 let book
 const BUCKET = {
   get: async () => book && { json: () => JSON.parse(book) },
@@ -12,7 +24,7 @@ async function call(action, data, cookie = '', id) {
       headers: { 'content-type': 'application/json', cookie },
       body: JSON.stringify({ action, data, id }),
     }),
-    { BUCKET },
+    { BUCKET, sendCode },
   )
   return { ...(await response.json()), cookie: response.headers.get('set-cookie')?.split(';')[0] }
 }
@@ -22,7 +34,7 @@ assert(!(await call('identify')).signedIn)
 assert(!(await call('open')).recipes)
 assert((await call('setup', owner)).error)
 assert((await call('register', { ...owner, email: 'invalid' })).error)
-const a = (await call('register', owner)).cookie
+const a = (await verify('register', owner)).cookie
 assert(a)
 const account = await call('open', null, a)
 assert.equal(account.email, owner.email)
@@ -31,7 +43,7 @@ assert.deepEqual(account.recipes, [])
 const original = (await call('save', { title: 'Home recipe' }, a)).recipes[0]
 await call('personal', { notes: { 11: 'secret' } }, a)
 assert((await call('invite', member, a)).error)
-assert((await call('register', member)).cookie)
+assert((await verify('register', member)).cookie)
 assert(!book.includes(member.password) && !book.includes(owner.password))
 assert((await call('login', { ...member, password: 'wrong' })).error)
 assert((await call('login', { password: member.password })).error)
@@ -146,15 +158,15 @@ assert((await call('identify')).legacy)
 const link = { ...owner, name: 'original name' }
 assert((await call('linkEmail', { ...link, password: 'bad' })).error)
 assert((await call('linkEmail', { ...link, email: member.email })).error)
-const linked = await call('linkEmail', link)
+const linked = await verify('linkEmail', link)
 assert(linked.cookie)
 assert(!(await call('identify')).legacy)
 assert.equal((await call('open', null, linked.cookie)).p.notes[11], 'secret')
 assert((await call('linkEmail', link)).error)
 assert((await call('login', owner)).cookie)
 book = undefined
-const cook = (await call('register', owner)).cookie
-const guest = (await call('register', member)).cookie
+const cook = (await verify('register', owner)).cookie
+const guest = (await verify('register', member)).cookie
 const dishes = []
 for (let i = 0; i < 5; i++)
   dishes.push((await call('save', { title: 'Dish ' + i }, cook)).recipes[0].id)
@@ -179,3 +191,28 @@ assert(!('loginName' in chef))
 assert((await call('hide', null, cook, sixth.recipes[0].id)).error)
 assert.deepEqual((await call('deleteRecipe', null, cook, sixth.recipes[0].id)).chefs, [])
 console.log('Login tests passed')
+
+const before = messages.length
+assert((await call('forgot', { email: 'unknown@example.org' })).pending)
+assert.equal(messages.length, before)
+assert((await call('forgot', owner)).pending)
+assert((await call('forgot', owner)).pending)
+assert.equal(messages.length, before + 1)
+const reset = { email: owner.email, password: 'changed-test-password', code: messages.at(-1).code }
+assert((await call('recover', { ...reset, code: '000000' })).error)
+assert((await call('recover', reset)).changed)
+assert((await call('recover', reset)).error)
+assert(!(await call('open', null, cook)).recipes)
+assert((await call('login', owner)).error)
+assert((await call('login', reset)).cookie)
+const oldBook = JSON.parse(book)
+delete oldBook.users[1].verified
+book = JSON.stringify(oldBook)
+assert(!(await call('open', null, guest)).recipes)
+assert((await verify('login', member)).cookie)
+const clock = Date.now
+await call('forgot', member)
+Date.now = () => clock() + 601000
+assert((await call('recover', { ...member, code: messages.at(-1).code })).error)
+Date.now = clock
+console.log('Email verification and recovery passed')

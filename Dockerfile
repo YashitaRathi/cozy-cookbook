@@ -10,7 +10,10 @@ WORKDIR /app
 ENV NODE_ENV=production PORT=4173
 RUN mkdir /data && chown node:node /data
 COPY --from=build /app/dist ./dist
-COPY package.json server.js ./
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+COPY src/server/mail.js ./src/server/mail.js
+COPY server.js ./
 RUN chmod -R a+rX /app
 USER node
 EXPOSE 4173

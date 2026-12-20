@@ -1,12 +1,21 @@
 function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
+  const forgot = mode === 'forgot'
   const signup = mode === 'register',
     linking = mode === 'linkEmail'
-  const title = signup ? 'Create your account' : linking ? 'Link your email' : 'Welcome back'
-  const intro = signup
-    ? 'All signed-in cooks can see your display name and published recipes.'
-    : linking
-      ? 'Use your previous sign-in name and password to keep your cookbook.'
-      : 'Sign in to Cozy Cookbook.'
+  const title = forgot
+    ? 'Reset password'
+    : signup
+      ? 'Create your account'
+      : linking
+        ? 'Link your email'
+        : 'Welcome back'
+  const intro = forgot
+    ? 'Enter your verified email to request a reset code.'
+    : signup
+      ? 'All signed-in cooks can see your display name and published recipes.'
+      : linking
+        ? 'Use your previous sign-in name and password to keep your cookbook.'
+        : 'Sign in to Cozy Cookbook.'
   if (D.open) D.close()
   $('header').innerHTML = ''
   S = P = R = null
@@ -33,19 +42,31 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
     }
     <label for="loginEmail">Email address</label>
     <input id="loginEmail" type="email" name="email" autocomplete="${mode === 'login' ? 'username' : 'email'}" maxlength="254" required autocapitalize="none" spellcheck="false" placeholder="you@example.com">
-    <label for="pass">Password</label>
+    <div id="codeFields" hidden>
+      <label for="mailCode">Email code</label>
+      <input id="mailCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code">
+    </div>
+    <div id="passwordFields" ${forgot ? 'hidden' : ''}>
+    <label for="pass">${forgot ? 'New password' : 'Password'}</label>
     <div class="secret">
-     <input id="pass" name="password" type="password" maxlength="256" required
-      autocomplete="${signup ? 'new-password' : 'current-password'}"
-      ${signup ? 'minlength="10" placeholder="At least 10 characters"' : 'placeholder="Enter your password"'}>
+     <input id="pass" name="password" type="password" maxlength="256" ${forgot ? 'disabled' : 'required'}
+      autocomplete="${signup || forgot ? 'new-password' : 'current-password'}"
+      ${signup || forgot ? 'minlength="10" placeholder="At least 10 characters"' : 'placeholder="Enter your password"'}>
      <button type="button" class="plain" aria-label="Show password" onclick="togglePassword(this)">${I('eye')}</button>
     </div>
-    <div class="entryOptions">
-     <label><input name="remember" type="checkbox"> Keep me signed in</label>
-     ${signup ? '' : B('Password help', 'loginHelp()', '', 'plain help')}
     </div>
+    ${
+      forgot
+        ? ''
+        : `<div class="entryOptions">
+     <label><input name="remember" type="checkbox"> Keep me signed in</label>
+     ${mode === 'login' ? B('Forgot password?', 'welcome({mode:"forgot",legacy:' + legacy + '})', '', 'plain help') : ''}
+    </div>`
+    }
+    <p role="status" id="mailStatus"></p>
     <div role="alert" id="entryError">${E(message)}</div>
-    <button class="primary">${signup ? 'Create account' : linking ? 'Link email and sign in' : 'Sign in'}</button>
+    <button class="primary">${forgot ? 'Send reset code' : signup ? 'Create account' : linking ? 'Link email and sign in' : 'Sign in'}</button>
+    <button type="button" class="plain" id="resend" hidden>Resend code</button>
    </form>`
    }
    <div class="flourish">${I('flowers')}</div>
@@ -59,9 +80,15 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
    }
   </div></section>`
   if (error) return
-  $('#entryForm').onsubmit = async (e) => {
+  const resend = $('#resend'),
+    code = $('#mailCode')
+  resend.onclick = () => submit(true)
+  $('#entryForm').onsubmit = (e) => {
     e.preventDefault()
-    const form = e.currentTarget,
+    submit(false)
+  }
+  async function submit(again) {
+    const form = $('#entryForm'),
       button = form.querySelector('.primary')
     const data = Object.fromEntries(new FormData(form))
     if ((signup || linking) && !data.name.trim()) {
@@ -70,13 +97,41 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
       return
     }
     data.remember = !!data.remember
-    button.disabled = true
+    const checking = code.required && !again
+    if (checking) data.code = code.value.trim()
+    if (forgot && !checking) delete data.password
+    resend.disabled = button.disabled = true
     $('#entryError').textContent = ''
     try {
-      const result = await request(mode, data)
+      const result = await request(forgot && checking ? 'recover' : mode, data)
+      if (!form.isConnected) return
+      if (result.changed)
+        return welcome(
+          { legacy, mode: 'login' },
+          'Password updated. Sign in with your new password.',
+        )
+      if (result.pending) {
+        $('#codeFields').hidden = resend.hidden = false
+        code.required = true
+        code.value = ''
+        $('#loginEmail').readOnly = true
+        if (signup || linking) $('#displayName').readOnly = true
+        if (forgot) {
+          $('#passwordFields').hidden = $('#pass').disabled = false
+          $('#pass').required = true
+        }
+        $('#mailStatus').textContent =
+          (forgot
+            ? 'If the email is verified, we’ll send a reset code.'
+            : 'Check your inbox for a verification code.') +
+          ' Codes expire in 10 minutes. Wait a minute before resending.'
+        button.textContent = forgot ? 'Reset password' : 'Verify and sign in'
+        code.focus()
+        return
+      }
       if (result.error) {
         $('#entryError').textContent = result.error
-        $('#pass').select()
+        if (checking) code.select()
         return
       }
       await api('open')
@@ -84,7 +139,7 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
     } catch {
       startLogin()
     } finally {
-      button.disabled = false
+      resend.disabled = button.disabled = false
     }
   }
 }
@@ -94,11 +149,6 @@ function togglePassword(button) {
   field.type = show ? 'text' : 'password'
   button.setAttribute('aria-label', show ? 'Hide password' : 'Show password')
   button.innerHTML = I(show ? 'eye-off' : 'eye')
-}
-function loginHelp() {
-  pop(
-    '<h2>Password help</h2><p>Check your browser or password manager for your saved password. Email recovery is unavailable.</p>',
-  )
 }
 async function signOut() {
   const result = await request('logout')

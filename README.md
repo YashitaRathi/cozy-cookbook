@@ -22,13 +22,13 @@ I wanted the app to feel like a cookbook passed between friends. Wildflower illu
 
 ## How it works
 
-The browser uses vanilla JavaScript, CSS and SVG. A Node.js server serves the app and its same-origin API. The server stores accounts and recipes in a JSON file and keeps compressed photos separately. A single server process owns the files. The app has no runtime npm dependencies.
+The browser uses vanilla JavaScript, CSS and SVG. A Node.js server serves the app and its same-origin API. The server stores accounts and recipes in a JSON file and keeps compressed photos separately. A single server process owns the files. Nodemailer delivers one-time codes over Gmail SMTP with TLS.
 
 Each installation starts empty. Anyone can register, and every signed-in member can see published recipes. Only the owner can edit or delete a recipe. Test fixtures stay out of the live cookbook.
 
 ## Local development
 
-Use Node.js 22 or later with npm. No dependency installation is necessary.
+Use Node.js 22 or later with npm. Install dependencies with `npm ci`. Without Gmail credentials the local development server prints codes in its terminal. Production never prints codes.
 
 1. Run `npm run dev` from the project directory.
 2. Visit http://127.0.0.1:4174 and choose **Create account**.
@@ -41,7 +41,7 @@ Local data and password hashes live in the ignored `.portfolio-data/` folder. Ba
 
 ## Signing in
 
-Sign in with your email address and password. Email addresses are case-insensitive and used as login identifiers. The app does not send verification or password recovery emails. Save your password in a password manager.
+Sign in with your email address and password. Email addresses are case-insensitive and used as login identifiers. New members verify their address with a six-digit email code. Existing members verify once at the next sign-in. Use **Forgot password?** with a verified address to set a new password and end all active sessions. Codes expire after ten minutes, five incorrect attempts or a server restart. Request another after one minute.
 
 Existing username accounts can use **Already have a username? Link your email** with their previous sign-in name and password. This keeps their existing recipes, notes and collections. Back up the data volume before upgrading. The old server removes email fields at startup, so avoid running it on upgraded data.
 
@@ -64,8 +64,9 @@ Run `npm test` before pushing. It builds the app, exercises the API in memory, c
 1. Point a dedicated hostname at the Coolify proxy and allow HTTPS. Create a new Coolify application from this public repository on branch `main`. Use a fresh storage volume and a separate domain for each installation. Select Docker Compose and use `/compose.yaml`.
 2. Assign the HTTPS domain to service `cozy-cookbook`, targeting internal port **4173**. Preserve the public Host header. Redirect HTTP to HTTPS. Keep the port private.
 3. In Coolify set `APP_URL` to the exact external HTTPS origin, for example `https://recipes.example.com`, with no path or port 4173.
-4. Deploy. Check that `/healthz` returns `ok` and the container is healthy. Register using **Create account**.
-5. Confirm that a real recipe and photo survive a redeploy. Keep the same resource and volume. Back up the volume before changes and periodically test a restore.
+4. Enable Google 2-Step Verification and [create a Google app password](https://myaccount.google.com/apppasswords) for Cozy Cookbook. Use a dedicated sender account if possible. Recipients see its address. In Coolify, set production runtime variables `SMTP_USER` to the full Gmail address and `SMTP_PASS` to the 16-character app password. Disable build-time access for both. The server needs outbound TCP port 465 to smtp.gmail.com. Keep secrets out of Git, screenshots and build logs.
+5. Deploy. Check that `/healthz` returns `ok` and the container is healthy. Register using **Create account**.
+6. Confirm that a real recipe and photo survive a redeploy. Keep the same resource and volume. Back up the volume before changes and periodically test a restore.
 
 The Compose volume `portfolio-data` stores `/data/book.json` and uploaded WebP or JPEG photos. Run one instance on one server, with no overlapping writers during deploys. If using Dockerfile mode instead, attach a persistent volume at `/data` writable by UID 1000 before deploying. A fresh volume starts empty. Never commit the volume contents, which include private data and password hashes. Keep a private backup before any migration.
 

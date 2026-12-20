@@ -1,3 +1,4 @@
+import { challenge } from '../../src/server/mail.js'
 function popularChefs(users, recipes) {
   const chefs = new Map(
     users
@@ -113,7 +114,7 @@ function validEmail(email) {
 }
 const attempts = new Map()
 export default {
-  async fetch(req, { BUCKET: b }) {
+  async fetch(req, { BUCKET: b, sendCode }) {
     const url = new URL(req.url),
       path = url.pathname
     if (path === '/favicon.svg')
@@ -136,7 +137,7 @@ export default {
       ?.match(/(?:^|;\s*)cozy_portfolio=([a-f0-9-]{36})(?:;|$)/)?.[1]
     const key = token ? await digest(token) : null
     const session = db.sessions.find((s) => s.key === key)
-    let u = users.find((x) => x.uid === session?.uid && !x.disabled)
+    let u = users.find((x) => x.uid === session?.uid && x.email && x.verified && !x.disabled)
     if (path.startsWith('/media/')) {
       if (!u) return new Response('', { status: 401 })
       const bytes = /^\/media\/[a-f0-9]{64}(-jpg)?$/.test(path) ? (await b.get(path))?.body : null
@@ -180,6 +181,23 @@ export default {
     }
     if (['setup', 'invite', 'reset', 'toggle', 'hide'].includes(a))
       return bad('This action is unavailable.')
+    if (a === 'forgot' || a === 'recover') {
+      const email = emailKey(d?.email)
+      if (!validEmail(email)) return bad('Enter a valid email address.')
+      const account = users.find((x) => x.email === email && x.verified && !x.disabled)
+      if (a === 'forgot')
+        return json(await challenge(sendCode, email, 'reset', undefined, !!account))
+      if (!valid({ password: d.password, name: 'reset' }))
+        return bad('Use 10 to 256 characters for your new password.')
+      if (!d.code) return bad('Enter your reset code.')
+      const result = await challenge(sendCode, email, 'reset', d.code, !!account)
+      if (result) return bad('Invalid or expired code. Check your email or request a new code.')
+      account.salt = uuid()
+      account.pass = await hash(d.password, account.salt)
+      db.sessions = db.sessions.filter((x) => x.uid !== account.uid)
+      if (!(await write())) return bad('Please request a fresh code and try again.')
+      return json({ changed: true })
+    }
     if (['register', 'login', 'linkEmail'].includes(a)) {
       const email = emailKey(d?.email)
       if (!validEmail(email)) return bad('Enter a valid email address.')
@@ -194,7 +212,10 @@ export default {
         if (!valid(d) || d.name.trim().length > 80)
           return bad('Enter a display name and a password with 10 to 256 characters.')
         if (existing) return bad('This email is already in use. Try signing in.')
+        const result = await challenge(sendCode, email, 'register', d.code)
+        if (result) return json(result)
         u = await member(d)
+        u.verified = true
         users.push(u)
       } else {
         u = linking
@@ -209,6 +230,11 @@ export default {
           )
         if (linking) {
           if (existing) return bad('This email is already in use.')
+        }
+        if (linking || !u.verified) {
+          const result = await challenge(sendCode, email, a + ':' + u.uid, d.code)
+          if (result) return json(result)
+          u.verified = true
           u.email = email
           db.sessions = db.sessions.filter((x) => x.uid !== u.uid)
         }
