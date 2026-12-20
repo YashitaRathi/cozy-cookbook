@@ -2,7 +2,13 @@
 
 <img src="docs/sign-in.png" width="265" align="right" alt="Cozy Cookbook sign-in screen with cottage and wildflower artwork">
 
-Cozy Cookbook is a responsive recipe book for a small group. Members can share a dish, adapt it while crediting its creator, plan meals and turn the week’s menu into a shopping list.
+Cozy Cookbook is a full-stack web app for friends who share recipes and make them their own. Each cook can adapt a dish while keeping the original recipe, its author and earlier versions easy to find.
+
+I built it around a question that comes up before dinner every day. **What can I cook with what I already have?** The app checks recipes against a personal pantry, shows how many ingredients are missing and turns a weekly menu into a shopping list. Checking off a purchase adds it to the pantry for next time.
+
+## Design
+
+I wanted the app to feel like a cookbook passed between friends. Wildflower illustrations, hand-drawn icons and purple bookmark ribbons give it the character of a cottage recipe book. On a phone, the main navigation sits within thumb reach, and cooks can check off ingredients as they go.
 
 ## Features
 
