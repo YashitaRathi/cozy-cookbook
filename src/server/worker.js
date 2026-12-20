@@ -100,6 +100,10 @@ export default {
   async fetch(req, { BUCKET: b, setupKey }) {
     const url = new URL(req.url),
       path = url.pathname
+    if (path === '/favicon.svg')
+      return new Response(favicon, {
+        headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' },
+      })
     if (path === '/' || path === '/login')
       return new Response(html, {
         headers: { 'Content-Type': 'text/html;charset=UTF-8', 'Cache-Control': 'no-store' },

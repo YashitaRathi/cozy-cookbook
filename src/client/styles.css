@@ -2598,3 +2598,17 @@ dialog button[hidden] {
     font-size: 22px;
   }
 }
+
+.opening {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  min-height: 65vh;
+  color: var(--forest);
+  font: 700 24px var(--display);
+}
+.opening svg {
+  width: 96px;
+  height: 96px;
+}
