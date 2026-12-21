@@ -69,14 +69,15 @@ function render() {
     I('kitten') +
     'Cozy Cookbook</div><nav>' +
     nav
-      .map((x, i) =>
-        B(
-          x,
-          'go(' + i + ')',
-          ['cookbook', 'calendar-days', 'shopping-basket', 'shelf'][i],
-          page === i || (page === 6 && i === 2) ? 'active' : '',
-        ),
-      )
+      .map((label, i) => {
+        const active = page === i || (page === 6 && i === 2)
+        const icon = ['cookbook', 'calendar-days', 'shopping-basket', 'shelf'][i]
+        const short = ['Cookbook', 'Menu', 'Basket', 'Shelf'][i]
+        return `<button type="button" onclick="go(${i})" aria-label="${label}"
+        ${active ? 'class="active" aria-current="page"' : ''}>
+        ${I(icon)}<span class="navFull">${label}</span><span class="navShort">${short}</span>
+      </button>`
+      })
       .join('') +
     '</nav>' +
     row(
@@ -108,7 +109,7 @@ function render() {
   M.innerHTML +=
     '<div class=tools><div class=search>' +
     I('search') +
-    '<input type=search aria-label="Search recipes, cuisines or ingredients" placeholder="Search recipes or cuisines…" value="' +
+    '<input type=search aria-label="Search recipes, cuisines or ingredients" placeholder="Search recipes…" value="' +
     E(q) +
     '" oninput="q=this.value;cards()"></div>' +
     B('Filters', 'filters()', 'sliders-horizontal') +
