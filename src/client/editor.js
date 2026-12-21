@@ -130,8 +130,8 @@ function instructions(v) {
     ? v.instructions
     : lines(v.steps || '').map((text) => ({ text }))
 }
-function edit(id = '', fork = false) {
-  const v = id ? V(find(id)) : {},
+function edit(id = '', fork = false, draft = null) {
+  const v = id ? V(find(id)) : draft || {},
     parts = recipeParts(v),
     steps = instructions(v)
   if (!parts.length) parts.push({ text: '' })
@@ -139,7 +139,7 @@ function edit(id = '', fork = false) {
   const choice = (title, field) => '<label>' + title + field + '</label>'
   const numeric = (key, label, val) =>
     F(key, label, val, 'number').replace('step=any', 'step=1 inputmode=numeric')
-  const content = `<div class="recipeEditor">
+  const content = `<div class="recipeEditor" oninput="this.closest('form').dataset.changed='true'">
   ${F('title', 'Recipe name', v.title)}
   <label>Short description (optional)<textarea name="description" rows="2" maxlength="350" placeholder="A little about this dish…">${E(v.description)}</textarea></label>
   <div class="cols dishSettings">
@@ -179,8 +179,19 @@ function edit(id = '', fork = false) {
     '<h2>' +
       (fork ? 'Add my own twist' : id ? 'Edit recipe' : 'Write a recipe') +
       '</h2>' +
+      (!id ? importPanel(draft) : '') +
       form(content, 'Save recipe', "(d,f)=>submitRecipe(d,f,'" + id + "'," + fork + ')'),
   )
+  if (draft) {
+    const form = D.querySelector('.recipeEditor').closest('form')
+    for (const name of ['veg', 'meal', 'cold']) {
+      if (draft[name] !== undefined) continue
+      const field = form.elements[name]
+      field.add(new Option('Choose…', '', true, true), 0)
+      field.value = ''
+      field.required = true
+    }
+  }
   if (manualStepSize) fitSteps()
 }
 async function submitRecipe(d, f, id, fork) {

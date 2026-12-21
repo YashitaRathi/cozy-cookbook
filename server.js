@@ -75,6 +75,11 @@ http
         res.writeHead(403).end()
         return
       }
+      if (req.method === 'GET' && ['/pdf.mjs', '/pdf.worker.mjs', '/zip.mjs'].includes(req.url)) {
+        const module = readFileSync(new URL('./dist' + req.url, import.meta.url))
+        res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-cache' }).end(module)
+        return
+      }
       let size = 0,
         parts = []
       for await (const chunk of req) {

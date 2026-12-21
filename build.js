@@ -34,6 +34,15 @@ const html = read('src/client/index.html')
 const revision = createHash('sha256').update(html).digest('hex').slice(0, 16)
 const worker = '// UI ' + revision + '\n' + read('src/client/sw.js')
 mkdirSync('dist/server', { recursive: true })
+// These browser modules load only when someone selects a Word document or PDF.
+for (const [target, source] of Object.entries({
+  'pdf.mjs': 'pdfjs-dist/legacy/build/pdf.min.mjs',
+  'pdf.worker.mjs': 'pdfjs-dist/legacy/build/pdf.worker.min.mjs',
+  'zip.mjs': 'fflate/esm/browser.js',
+})) {
+  const license = read('node_modules/' + source.split('/')[0] + '/LICENSE')
+  writeFileSync('dist/' + target, '/*' + license + '*/\n' + read('node_modules/' + source))
+}
 writeFileSync('dist/client.js', client)
 writeFileSync(
   'dist/server/index.js',

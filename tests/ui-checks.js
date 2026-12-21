@@ -247,3 +247,24 @@ if (
   recipeLine('section').includes('optionalChoice')
 )
   throw Error('Optional ingredient controls')
+
+const imported = parseRecipeFile(recipeExample, 'sample.txt')
+if (imported.parts.length !== 3 || !imported.parts[2].optional ||
+    imported.instructions.length !== 2 || imported.cuisine !== 'Greek' ||
+    imported.time !== 5 || imported.serves !== 2 || !imported.cold ||
+    imported.veg !== true || imported.meal !== 'Snacks' || imported.utensils.length !== 2)
+  throw Error('Incomplete recipe import')
+const basic = parseRecipeFile(
+  '## Ingredients\nFor the sauce:\n- 1.5 cups milk\n## Directions\n1. Heat the milk\nuntil warm.\n2. Serve.',
+  'warm-milk.md',
+)
+if (basic.title !== 'warm milk' || basic.veg !== undefined || !basic.parts[0].section ||
+    basic.parts[1].text !== '1.5 cups milk' || basic.instructions[0].text !== 'Heat the milk until warm.')
+  throw Error('Markdown recipe import')
+let rejected = false
+try {
+  parseRecipeFile('Soup\nIngredients\nStock', 'soup.txt')
+} catch (e) {
+  rejected = e instanceof RecipeFileError
+}
+if (!rejected) throw Error('Missing instructions accepted')
