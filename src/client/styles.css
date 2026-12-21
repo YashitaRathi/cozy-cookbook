@@ -3312,3 +3312,27 @@ dialog.welcomeGuide {
   .weekTools button:nth-child(n+4) svg { display: none }
   .grid .meta { column-gap: 8px }
 }
+
+/* Keep the selected page distinct from the decorative header trim and hover state. */
+@media screen {
+  :is([data-preference="candy"], [data-preference="meadow"]) nav button.active {
+    color: var(--on-action);
+    background: transparent;
+    border-color: transparent;
+    font-weight: 800;
+  }
+  :is([data-preference="candy"], [data-preference="meadow"]) nav button.active::before {
+    background: var(--forest);
+    opacity: 1;
+    transition: none;
+  }
+  :is([data-preference="candy"], [data-preference="meadow"]) nav button.active::after {
+    border-color: color-mix(in srgb, var(--on-action) 65%, transparent);
+    opacity: 1;
+  }
+}
+@media screen and (max-width: 820px) {
+  :is([data-preference="candy"], [data-preference="meadow"]) nav button.active::before {
+    inset: 0;
+  }
+}
