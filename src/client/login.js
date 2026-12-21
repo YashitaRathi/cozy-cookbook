@@ -141,6 +141,7 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
       page = sectionId(history.state?.destination)
       await api('open')
       scrollTo(0, 0)
+      if (signup && S) openGuide()
     } catch {
       startLogin()
     } finally {

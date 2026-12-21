@@ -3171,3 +3171,46 @@ h1 .berries {width:clamp(74px,12vw,148px);height:auto;flex:none}
   .cuisineField { margin: 6px 0 }
   .recipeEditor .dishSettings .cuisineField label { margin: 0 0 4px }
 }
+
+.guideLink { margin-bottom: 16px }
+dialog.welcomeGuide {
+  width: min(480px, 94vw);
+  padding: 14px clamp(16px, 5vw, 28px) 22px;
+  border: 1px solid var(--oak-line);
+}
+.guideTop, .guideButtons, .guideTrack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.guideTop { color: var(--oak); font-size: 14px }
+.guideTop button { font-size: 14px }
+.guideTrack span { flex: 1; height: 5px; border-radius: 5px; background: var(--line) }
+.guideTrack .filled { background: var(--forest) }
+.guideArt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 12px;
+  color: var(--forest);
+}
+.guideArt svg:first-child {
+  width: 52px;
+  height: 52px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--mist);
+}
+.guideArt .berries { width: 120px; height: auto }
+.welcomeGuide h2 { margin: 0; font-size: 26px; line-height: 1.2; text-wrap: balance }
+.welcomeGuide ol { padding-left: 22px; margin: 16px 0 22px }
+.welcomeGuide li { padding-left: 4px }
+.welcomeGuide li + li { margin-top: 12px }
+.welcomeGuide li::marker { color: var(--oak); font-weight: bold }
+.guideButtons { justify-content: flex-end; gap: 12px }
+.guideButtons button { flex: 1 }
+@media (max-height: 600px) {
+  .guideArt { display: none }
+  .welcomeGuide h2 { margin-top: 14px }
+}

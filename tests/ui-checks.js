@@ -117,6 +117,8 @@ filters()
 pantry()
 match({ items: 'shrimp' })
 profile()
+if (!D.innerHTML.includes('Getting started') || !D.innerHTML.includes('openGuide()'))
+  throw Error('Profile guide shortcut missing')
 news()
 collect('11')
 edit('11')
@@ -184,6 +186,8 @@ for (const [id, path] of Object.entries(sectionPaths)) {
 if (M.innerHTML.includes('data-theme-choice')) throw Error('Appearance picker before sign-in')
 S = { name: 'Cook', email: 'cook@example.org' }
 profile()
+if (!D.innerHTML.includes('Getting started') || !D.innerHTML.includes('openGuide()'))
+  throw Error('Profile guide shortcut missing')
 for (const choice of ['system', 'light', 'dark', 'meadow', 'candy']) {
   if (!D.innerHTML.includes(`data-theme-choice="${choice}" aria-pressed="${choice === 'system'}"`))
     throw Error('Missing or incorrectly selected appearance option ' + choice)

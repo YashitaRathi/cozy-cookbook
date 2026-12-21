@@ -27,6 +27,7 @@ function chefPage() {
 function profile() {
   pop(
     `<h2>My profile</h2><p>Email <strong>${E(S.email || 'Sign out to link your email')}</strong></p>
+ ${B('Getting started', 'openGuide()', 'book-open', 'mint guideLink')}
  <strong>Appearance</strong>${themePicker()}
  <form class="profileForm" onsubmit="event.preventDefault();saveProfile(this)">
    <div class="chefIdentity">
