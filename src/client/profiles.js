@@ -21,12 +21,13 @@ function chefPage() {
    ${B('Our Cookbook', 'go(0)', 'chevron-left', 'plain')}
    <h1>Popular Chefs${I('flowers')}</h1>
    <p>Meet the cooks with at least 6 published recipes and an average rating above 4 stars.</p>
-   ${cards ? '<div class="chefGrid">' + cards + '</div>' : '<div class="panel basketEmpty">' + I('toque') + '<h2>No chefs here yet</h2><p>Share recipes and leave reviews to help this page grow.</p></div>'}
+   ${cards ? '<div class="chefGrid">' + cards + '</div>' : '<div class="panel basketEmpty">' + I('meadow') + '<h2>No chefs here yet</h2><p>Share recipes and leave reviews to help this page grow.</p></div>'}
  </div>`
 }
 function profile() {
   pop(
     `<h2>My profile</h2><p>Email <strong>${E(S.email || 'Sign out to link your email')}</strong></p>
+ <strong>Appearance</strong>${themePicker()}
  <form class="profileForm" onsubmit="event.preventDefault();saveProfile(this)">
    <div class="chefIdentity">
      <div class="chefPortrait">${portrait(S)}</div>

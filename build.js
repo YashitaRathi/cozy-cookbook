@@ -1,9 +1,19 @@
+import { createHash } from 'node:crypto'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 const read = (path) => readFileSync(path, 'utf8')
-const icons = { ...JSON.parse(read('assets/icons.json')), cottage: read('assets/cottage.svg') }
+const icons = {
+  ...JSON.parse(read('assets/icons.json')),
+  cottage: read('assets/cottage.svg'),
+  berries: read('assets/berries.svg'),
+  meadow: read('assets/meadow.svg'),
+}
 // Strengthen fine outlines for the small size of a browser tab.
 const favicon = icons.kitten.replace('stroke-width="6.5"', 'stroke-width="10"')
-const shared = [read('src/shared/routes.js'), read('src/shared/groceries.js')].join('\n;\n')
+const shared = [
+  read('src/shared/routes.js'),
+  read('src/shared/groceries.js'),
+  read('src/shared/cuisines.js'),
+].join('\n;\n')
 const features = JSON.parse(read('src/client/features.json'))
 const client = [shared, ...features.map((name) => read('src/client/' + name + '.js'))].join('\n;\n')
 let css = read('src/client/styles.css')
@@ -20,11 +30,15 @@ const html = read('src/client/index.html')
     '/* CLIENT */',
     () => 'const icons=' + JSON.stringify(icons) + ';\n' + client + '\n;startLogin()',
   )
+// Refresh the offline shell whenever the bundled UI changes.
+const revision = createHash('sha256').update(html).digest('hex').slice(0, 16)
+const worker = '// UI ' + revision + '\n' + read('src/client/sw.js')
 mkdirSync('dist/server', { recursive: true })
 writeFileSync('dist/client.js', client)
 writeFileSync(
   'dist/server/index.js',
   [
+    'const serviceWorker=' + JSON.stringify(worker) + ';',
     'const html=' + JSON.stringify(html) + ';',
     'const favicon=' + JSON.stringify(favicon) + ';',
     shared,

@@ -21,6 +21,12 @@ vm.runInNewContext(
     read('dist/client.js') +
     '\n' +
     read('tests/ui-checks.js'),
-  { location, history, document: { querySelector: () => el }, scrollTo() {}, window: {} },
+  {
+    location,
+    history,
+    document: { documentElement: { dataset: { preference: 'system' } }, querySelector: () => el },
+    scrollTo() {},
+    window: {},
+  },
 )
 console.log('UI functions passed')

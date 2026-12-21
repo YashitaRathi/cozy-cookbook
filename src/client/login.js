@@ -15,7 +15,7 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
   const intro = forgot
     ? 'Enter your verified email to request a reset code.'
     : signup
-      ? 'All signed-in cooks can see your display name and published recipes.'
+      ? 'All signed-in cooks can see your display name and shared recipes.'
       : linking
         ? 'Use your previous sign-in name and password to keep your cookbook.'
         : 'Sign in to Cozy Cookbook.'
@@ -158,14 +158,20 @@ function togglePassword(button) {
 async function signOut() {
   const result = await request('logout')
   if (result.error) return toast(result.error)
+  await clearOffline()
   location.replace('/login')
 }
 async function startLogin() {
   const account = await request('identify')
-  if (!account.signedIn) return welcome(account)
+  if (account.error) return openOffline()
+  if (!account.signedIn) {
+    await clearOffline()
+    return welcome(account)
+  }
   try {
     page = sectionId(history.state?.destination || location.pathname)
     await api('open')
+    syncOffline()
   } catch {
     welcome({ error: 'Could not open your cookbook. Please try again.' })
   }

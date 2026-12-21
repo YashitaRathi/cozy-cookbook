@@ -73,7 +73,7 @@ function news() {
       S.news.map(postRow).join('') +
       '</div>' +
       B('Clear all', 'updatePosts("clearPosts")', 'trash-2', 'plain clearPosts')
-    : '<div class="emptyPost">' + I('flowers') + '<p>You’re all caught up.</p></div>'
+    : '<div class="emptyPost">' + I('meadow') + '<p>You’re all caught up.</p></div>'
   pop('<h2>Kitchen post</h2>' + list)
 }
 function openPost(index) {

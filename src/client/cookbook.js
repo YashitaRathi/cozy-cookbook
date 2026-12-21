@@ -45,6 +45,8 @@ function shelfFolders() {
   )
 }
 window.onpopstate = () => {
+  if (cooking) stopCooking()
+  if (S?.offline) return offlineShelf()
   if (S) go(sectionId(location.pathname))
   else startLogin()
 }
@@ -94,23 +96,19 @@ function render() {
       : page === 3
         ? '<div class="shelfActions">' +
           writeRecipe +
+          B('Offline recipes', 'offlineShelf()', 'book-open') +
           B('My Notes', 'myNotes()', 'pencil', 'mint') +
           '</div>'
         : writeRecipe
   M.innerHTML =
-    '<div class="row between"><h1>' +
-    [...nav, 'Nutrition'][page] +
-    I('flowers') +
-    '</h1>' +
-    actions +
-    '</div>'
+    '<div class="row between"><h1>' + title + I('berries') + '</h1>' + actions + '</div>'
   if (page === 1) return planner()
   if (page === 4) return nutrition()
   if (page === 3) M.innerHTML += shelfFolders()
   M.innerHTML +=
     '<div class=tools><div class=search>' +
     I('search') +
-    '<input type=search aria-label="Search recipes or ingredients" placeholder="Search recipes or ingredients..." value="' +
+    '<input type=search aria-label="Search recipes, cuisines or ingredients" placeholder="Search recipes or cuisines…" value="' +
     E(q) +
     '" oninput="q=this.value;cards()"></div>' +
     B('Filters', 'filters()', 'sliders-horizontal') +
@@ -146,7 +144,8 @@ function render() {
 function cover(v) {
   return (
     '<div class=cover>' +
-    (String(v.photo).match(/^\/(p|media)\/[a-z0-9-]+$/)
+    ((S.offline && /^data:image\/(webp|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(v.photo)) ||
+    String(v.photo).match(/^\/(p|media)\/[a-z0-9-]+$/)
       ? '<img loading=lazy src="' + v.photo + '" alt="">'
       : I('chef-hat')) +
     '</div>'
@@ -184,6 +183,7 @@ function ribbon(r) {
 }
 function cards() {
   const shelf = page === 3 ? shelfIds(collection) : null
+  const query = cuisineKey(q)
   let f = filter
   $('.grid').innerHTML =
     R.filter((r) => {
@@ -191,12 +191,14 @@ function cards() {
       return (
         !r.hidden &&
         (!f.meal || f.meal === v.meal) &&
+        (!f.cuisine || cuisineKey(v.cuisine) === cuisineKey(f.cuisine)) &&
         (!f.mine || r.mine) &&
         (!f.diet || v.veg === (f.diet === 'Veg')) &&
         (!f.method || v.cold === (f.method === 'No cooking')) &&
         (!f.time || +v.time <= +f.time) &&
         (!f.kcal || (hasValue(v.kcal) && +v.kcal <= +f.kcal)) &&
-        [v.title, v.ing, r.creator, v.by].join(' ').toLowerCase().includes(q.toLowerCase()) &&
+        (!query ||
+          cuisineKey([v.title, v.cuisine, v.ing, r.creator, v.by].join(' ')).includes(query)) &&
         (!shelf || shelf.has(r.id))
       )
     })
@@ -213,9 +215,10 @@ function cards() {
           '<div class=body><h3>' +
           E(v.title) +
           '</h3>' +
+          recipeLabels(r, v) +
           meta(v) +
           '<div class=foot><small>' +
-          I('flowers') +
+          I('berries').replace('class="berries"', 'class="flowers"') +
           'From ' +
           E(name) +
           '’s kitchen</small><small>' +
@@ -227,9 +230,12 @@ function cards() {
         )
       })
       .join('') ||
-    (activeFilters() || q
-      ? '<p>No matching recipes. Try a different search or clear your filters.</p>'
-      : '<p>No recipes here yet.</p>')
+    '<section class="panel basketEmpty emptyRecipes">' +
+      I('meadow') +
+      (activeFilters() || q
+        ? '<h2>No matching recipes</h2><p>Try a different search or clear your filters.</p>'
+        : '<h2>No recipes here yet.</h2>') +
+      '</section>'
 }
 function favorite(id, k = 'Favorites') {
   let a = P.collections[k],
@@ -246,6 +252,7 @@ function filterSummary() {
   const f = filter
   const labels = [
     f.meal,
+    f.cuisine,
     f.diet,
     f.method,
     f.time && 'Up to ' + f.time + ' min',
@@ -265,6 +272,10 @@ function resetFilters() {
   D.close()
   render()
 }
+function cuisines() {
+  const used = new Set(R.filter((r) => !r.hidden).map((r) => cuisineName(V(r).cuisine)))
+  return popularCuisines.filter((name) => used.has(name))
+}
 function filters() {
   const choice = (name, label, values) =>
     '<label>' +
@@ -275,6 +286,7 @@ function filters() {
     '<h2>Filters</h2>' +
       form(
         choice('meal', 'Meal', cats.slice(1)) +
+          choice('cuisine', 'Cuisine', cuisines()) +
           choice('diet', 'Food type', ['Veg', 'Non-veg']) +
           choice('method', 'Method', ['Cooking', 'No cooking']) +
           F('time', 'Maximum minutes', filter.time, 'number').replace('required', '') +

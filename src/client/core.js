@@ -107,7 +107,7 @@ function toast(x) {
   let t = document.createElement('div')
   t.id = 'toast'
   t.textContent = x
-  ;(D.open ? D : document.body).append(t)
+  ;(cooking?.box || (D.open ? D : document.body)).append(t)
   setTimeout(() => t.remove(), 2600)
 }
 async function request(action, data, id) {
@@ -128,6 +128,7 @@ async function api(action, data, id) {
   }
   if (s.key) return s.key
   if (s.login) {
+    await clearOffline()
     welcome(s, 'Please sign in again.')
     return
   }
@@ -139,4 +140,21 @@ async function api(action, data, id) {
 async function save(msg) {
   await api('personal', { ...P, notes: undefined })
   if (msg) toast(msg)
+}
+
+function themePicker() {
+  const mode = document.documentElement.dataset.preference
+  const choices = [
+    ['system', 'System'],
+    ['light', 'Light'],
+    ['dark', 'Dark'],
+    ['meadow', 'Meadow'],
+    ['candy', 'Candy'],
+  ].map(
+    ([value, label]) =>
+      `<button type="button" data-theme-choice="${value}" aria-pressed="${mode === value}" onclick="chooseTheme(this.dataset.themeChoice)">${label}</button>`,
+  )
+  return (
+    '<div class="themePicker" role="group" aria-label="Appearance">' + choices.join('') + '</div>'
+  )
 }

@@ -117,15 +117,21 @@ function historyView(id) {
               "detail('" + id + "'," + i + ')',
             ) +
               (x.date ? new Date(x.date).toLocaleString() : '') +
-              ((r.mine) && x !== V(r)
-                ? B('Restore', "restore('" + id + "'," + i + ')')
-                : ''),
+              (r.mine && x !== V(r) ? B('Restore', "restore('" + id + "'," + i + ')') : ''),
           ),
         )
         .join(''),
   )
 }
 async function restore(id, i) {
-  await api('save', find(id).versions[i], id)
+  const recipe = find(id)
+  const version = recipe.versions[i]
+  if (
+    version.private &&
+    !recipe.private &&
+    !confirm('Share this private version with all members?')
+  )
+    return
+  await api('save', { ...version, private: !!recipe.private }, id)
   detail(id)
 }

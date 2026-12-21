@@ -169,9 +169,9 @@ async function shopWeek() {
   if (!planned.length) return toast('Add a meal first')
   const names = stockedNames()
   const items = planned
-    .flatMap((id) => lines(V(find(id)).ing))
+    .flatMap((id) => requiredIngredients(V(find(id))))
     .filter((item) => !names.has(ingredientKey(item)))
-  if (!items.length) return toast('Everything is in your pantry.')
+  if (!items.length) return toast('No required ingredients to buy.')
   await addItems(items)
   go(2)
 }

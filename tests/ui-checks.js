@@ -180,3 +180,66 @@ if (location.pathname !== '/login') throw Error('Sign-in URL')
 for (const [id, path] of Object.entries(sectionPaths)) {
   if (sectionId(path) !== Number(id)) throw Error('Section URL lookup')
 }
+
+if (M.innerHTML.includes('data-theme-choice')) throw Error('Appearance picker before sign-in')
+S = { name: 'Cook', email: 'cook@example.org' }
+profile()
+for (const choice of ['system', 'light', 'dark', 'meadow', 'candy']) {
+  if (!D.innerHTML.includes(`data-theme-choice="${choice}" aria-pressed="${choice === 'system'}"`))
+    throw Error('Missing or incorrectly selected appearance option ' + choice)
+}
+if (
+  suggestedMinutes('Bake 15 minutes') !== 15 ||
+  suggestedMinutes('Stir 30 seconds') !== 0.5 ||
+  suggestedMinutes('Wait 2 hours') !== 120 ||
+  suggestedMinutes('Bake 18–22 min') !== 18
+)
+  throw Error('Cooking timer units')
+if (
+  scaleLine('1 1/2 cups rice', 2) !== '3 cups rice' ||
+  scaleLine('½ tsp salt', 3) !== '1.5 tsp salt' ||
+  scaleLine('2–3 carrots', 2) !== '4–6 carrots' ||
+  scaleLine('salt to taste', 2) !== 'salt to taste'
+)
+  throw Error('Serving adjustments')
+
+if (popularCuisines.length > 40 || new Set(popularCuisines).size !== popularCuisines.length)
+  throw Error('Keep a short list of distinct cuisines')
+if (cuisineName('  INDIAN ') !== 'Indian' || cuisineName('Home style') !== null)
+  throw Error('Only listed cuisines are allowed')
+const originalRecipes = R
+R = ['indian', 'Indian', 'Family style', 'Thai'].map((cuisine) => ({
+  hidden: cuisine === 'Thai',
+  versions: [{ cuisine }],
+}))
+if (cuisines().join() !== 'Indian') throw Error('Visible cuisine filters')
+R = originalRecipes
+
+if (
+  printTitle('Sweet Potato') !== 'Sweet Potato' ||
+  printTitle('  Crème brûlée / berries?.pdf') !== 'Crème brûlée berries' ||
+  printTitle('...') !== 'Recipe'
+)
+  throw Error('Recipe print filename')
+
+P = { cooked: { 11: true } }
+if (recipeLabels({ id: 11 }, {}) !== '') throw Error('Unexpected cooked label')
+
+const optionalDish = {
+  parts: [
+    { text: 'Toppings', section: true },
+    { text: 'Fruit' },
+    { text: 'Almonds', optional: true },
+  ],
+}
+if (
+  requiredIngredients(optionalDish).join() !== 'Fruit' ||
+  requiredIngredients({ ing: 'Oil\nSalt' }).join() !== 'Oil,Salt'
+)
+  throw Error('Only required ingredients belong on the shopping list')
+if (
+  !ingredientRows(optionalDish).includes('data-optional') ||
+  !ingredientRows(optionalDish).includes('>Optional<') ||
+  recipeLine('section').includes('optionalChoice')
+)
+  throw Error('Optional ingredient controls')

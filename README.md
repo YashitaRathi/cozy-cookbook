@@ -13,6 +13,10 @@ I wanted the app to feel like a cookbook passed between friends. Wildflower illu
 ## Features
 
 - **Cook together.** Publish step-by-step recipes with photos, rate dishes, discover popular chefs and revisit earlier versions.
+- **Choose who sees a recipe.** Select **Only me** to keep a recipe private, or share it with signed-in members. Filter by cuisine and mark optional ingredients to skip them in shopping lists.
+- **Cook step by step.** Adjust servings, check off ingredients, set timers and resume the last step on the same device. Choose **Print** for a paper recipe or use your browser’s **Save as PDF** with the recipe title as the suggested filename.
+- **Save for offline use.** Choose **Save offline** on a trusted device. Find saved copies under **My Recipe Shelf → Offline recipes**. Anyone using that browser offline can read them. Signing out clears saved copies. Making a shared recipe private cannot recall copies already saved or printed.
+- **Personalize the cookbook.** Choose System, Light, Dark, Meadow or Candy under **My profile → Appearance**.
 - **Plan a week.** Schedule meals, review their nutrition totals and keep a separate log of meals eaten.
 - **Shop from the pantry.** Skip stocked ingredients, edit quantities and add checked groceries to the pantry.
 - **Keep a personal shelf.** Organize favorites and collections, and keep private cooking notes alongside shared recipes.
@@ -24,7 +28,7 @@ I wanted the app to feel like a cookbook passed between friends. Wildflower illu
 
 The browser uses vanilla JavaScript, CSS and SVG. A Node.js server serves the app and its same-origin API. The server stores accounts and recipes in a JSON file and keeps compressed photos separately. A single server process owns the files. Nodemailer delivers one-time codes over Gmail SMTP with TLS.
 
-Each installation starts empty. Anyone can register, and every signed-in member can see published recipes. Only the owner can edit or delete a recipe. Test fixtures stay out of the live cookbook.
+Each installation starts empty. Anyone can register, and every signed-in member can see shared recipes. Only the owner can edit or delete a recipe. Test fixtures stay out of the live cookbook.
 
 ## Local development
 

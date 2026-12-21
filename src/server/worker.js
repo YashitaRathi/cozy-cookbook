@@ -18,9 +18,12 @@ function popularChefs(users, recipes) {
   )
   for (const recipe of recipes) {
     const chef = chefs.get(recipe.owner)
-    if (!chef || recipe.hidden) continue
+    if (!chef || recipe.hidden || recipe.private) continue
     chef.count++
-    const ratings = recipe.reviews.map((x) => Number(x.rating)).filter((n) => n >= 1 && n <= 5)
+    const ratings = recipe.reviews
+      .filter((x) => !x.private)
+      .map((x) => Number(x.rating))
+      .filter((n) => n >= 1 && n <= 5)
     if (!ratings.length) continue
     const stars = ratings.reduce((sum, n) => sum + n, 0)
     chef.stars += stars
@@ -117,6 +120,10 @@ export default {
   async fetch(req, { BUCKET: b, sendCode }) {
     const url = new URL(req.url),
       path = url.pathname
+    if (path === '/sw.js')
+      return new Response(serviceWorker, {
+        headers: { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-cache' },
+      })
     if (path === '/favicon.svg')
       return new Response(favicon, {
         headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' },
@@ -138,8 +145,25 @@ export default {
     const key = token ? await digest(token) : null
     const session = db.sessions.find((s) => s.key === key)
     let u = users.find((x) => x.uid === session?.uid && x.email && x.verified && !x.disabled)
+    const visible = (x) => (!x.private || x.owner === u?.uid) && !x.hidden
+    const versionsFor = (x) => x.versions.filter((v) => !v.private || x.owner === u?.uid)
+    const reviewsFor = (x) => x.reviews.filter((review) => !review.private || x.owner === u?.uid)
+    const canSeePhoto = (photo) =>
+      users.some((x) => x.avatar === photo) ||
+      rs.some(
+        (x) =>
+          visible(x) &&
+          (versionsFor(x).some(
+            (v) =>
+              v.photo === photo ||
+              (Array.isArray(v.instructions) &&
+                v.instructions.some((step) => step?.photo === photo)),
+          ) ||
+            reviewsFor(x).some((review) => review.photo === photo)),
+      )
     if (path.startsWith('/media/')) {
       if (!u) return new Response('', { status: 401 })
+      if (!canSeePhoto(path)) return new Response('', { status: 404 })
       const bytes = /^\/media\/[a-f0-9]{64}(-jpg)?$/.test(path) ? (await b.get(path))?.body : null
       return bytes
         ? new Response(bytes, {
@@ -164,7 +188,7 @@ export default {
       })
     const bad = (error) => json({ error })
     const { action: a, id, data: d } = await req.json()
-    let r = rs.find((x) => x.id === id)
+    let r = rs.find((x) => x.id === id && visible(x))
     const write = () =>
       b.put('book', JSON.stringify(db), {
         onlyIf: obj ? { etagMatches: obj.etag } : { etagDoesNotMatch: '*' },
@@ -277,6 +301,7 @@ export default {
     if (upgradePosts) for (const post of u.news) post.postId ??= uuid()
     const own = r && r.owner === uid,
       notify = (kind, reviewId) => {
+        if (r.private || r.hidden) return
         const post = {
           postId: uuid(),
           reviewId,
@@ -290,6 +315,17 @@ export default {
         for (const recipient of users)
           if (recipient !== u) recipient.news = [post, ...(recipient.news || [])].slice(0, 60)
       }
+    // A copied URL alone cannot republish a private image.
+    const attachable = (photo) =>
+      !photo || (typeof photo === 'string' && (u.uploads?.includes(photo) || canSeePhoto(photo)))
+    if (
+      (a === 'profile' && !attachable(d?.avatar)) ||
+      (['save', 'review'].includes(a) && !attachable(d?.photo)) ||
+      (a === 'save' &&
+        Array.isArray(d?.instructions) &&
+        d.instructions.some((x) => !attachable(x?.photo)))
+    )
+      return bad('Choose a photo you can access.')
     if (a === 'profile') {
       if (!cleanName(d?.name)) return bad('Enter a display name.')
       if (typeof d.bio !== 'string' || d.bio.length > 240)
@@ -317,6 +353,7 @@ export default {
     if (a === 'personal')
       u.personal = {
         ...d,
+        cooked: u.personal.cooked || {},
         list: u.personal.list ?? [],
         notes: d.notes ?? u.personal.notes ?? {},
         pantry: u.personal.pantry ?? [],
@@ -369,6 +406,10 @@ export default {
         pantry.push({ name: name.trim(), group })
       }
     }
+    if (a === 'cooked') {
+      if (!r || r.hidden) return bad('Recipe unavailable.')
+      ;(u.personal.cooked ??= {})[id] = now
+    }
     if (a === 'note') {
       const notes = (u.personal.notes ??= {})
       if (typeof id !== 'string' || (!r && !Object.hasOwn(notes, id)))
@@ -394,21 +435,51 @@ export default {
           ))
       if (jpeg) key += '-jpg'
       await b.put(key, bytes)
+      u.uploads = [key, ...(u.uploads || []).filter((x) => x !== key)].slice(0, 100)
+      if (!(await write())) return bad('Retry the photo upload.')
       return json({ key })
     }
     if (a === 'save') {
-      let v = { ...d, by: u.name, date: Date.now() }
+      let cuisine = cuisineName(d.cuisine)
+      if (cuisine === null) {
+        // Keep older labels only on the same recipe, including version restores.
+        if (
+          typeof d.cuisine !== 'string' ||
+          !id ||
+          !own ||
+          !versionsFor(r).some((v) => v.cuisine === d.cuisine)
+        )
+          return bad('Choose a cuisine from the list or leave it blank.')
+        cuisine = d.cuisine
+      }
+      const privacy = d.private === undefined ? !!r?.private : d.private === true
+      if (id && r && r.owner !== uid && privacy !== !!r.private)
+        return bad('Only the owner can change privacy.')
+      let v = {
+        ...d,
+        private: privacy,
+        cuisine,
+        by: u.name,
+        date: Date.now(),
+      }
+      delete v.base
       if (id) {
         if (!own) return bad('Editing restricted')
+        r.private = privacy
+        if (privacy)
+          for (const user of users)
+            if (user.news) user.news = user.news.filter((post) => post.id !== id)
         r.versions.push(v)
         notify('updated')
       } else {
-        let base = rs.find((x) => x.id === d.base && !x.hidden)
+        let base = rs.find((x) => x.id === d.base && !x.hidden && visible(x))
+        if (d.base && !base) return bad('Source unavailable.')
         r = {
           id: uuid(),
           creator: base?.creator || u.name,
           owner: uid,
-          base: base?.id,
+          base: base?.private ? undefined : base?.id,
+          private: privacy,
           versions: [v],
           reviews: [],
         }
@@ -424,6 +495,7 @@ export default {
       r.reviews.unshift({
         reviewId,
         authorId: uid,
+        private: !!r.private,
         name: u.name,
         version: r.versions.length,
         rating: Number(d.rating),
@@ -446,6 +518,7 @@ export default {
         user.news = user.news?.filter((item) => item.id !== id)
         const personal = user.personal
         if (!personal) continue
+        if (personal.cooked) delete personal.cooked[id]
         if (personal.notes) delete personal.notes[id]
         for (const [name, ids] of Object.entries(personal.collections || {})) {
           if (Array.isArray(ids)) personal.collections[name] = ids.filter((value) => value !== id)
@@ -458,6 +531,7 @@ export default {
     if ((a !== 'open' || upgradePosts || upgradeReviews) && !(await write()))
       return bad('Another update arrived. Refresh and retry.')
     return json({
+      uid,
       avatar: u.avatar || '',
       bio: u.bio || '',
       chefs: popularChefs(users, rs),
@@ -466,11 +540,12 @@ export default {
       news: u.news,
       p: u.personal,
       recipes: rs
-        .filter((x) => x.owner !== 'seed' && !x.hidden)
+        .filter((x) => x.owner !== 'seed' && visible(x))
         .map(({ owner, ...x }) => ({
           ...x,
+          versions: versionsFor({ ...x, owner }),
           mine: owner === uid,
-          reviews: x.reviews.map(({ authorId, ...review }) => ({
+          reviews: reviewsFor({ ...x, owner }).map(({ authorId, ...review }) => ({
             ...review,
             mine: authorId === uid,
           })),

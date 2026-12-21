@@ -13,9 +13,10 @@ async function verify(action, data) {
   return call(action, { ...data, code })
 }
 let book
+const photos = new Map()
 const BUCKET = {
-  get: async () => book && { json: () => JSON.parse(book) },
-  put: async (k, v) => (book = v),
+  get: async (k) => (k === 'book' ? book && { json: () => JSON.parse(book) } : photos.get(k)),
+  put: async (k, v) => (k === 'book' ? (book = v) : photos.set(k, { body: v })),
 }
 async function call(action, data, cookie = '', id) {
   const response = await app.fetch(
@@ -190,6 +191,44 @@ assert.equal(chef.top[2].id, dishes[1])
 assert(!('loginName' in chef))
 assert((await call('hide', null, cook, sixth.recipes[0].id)).error)
 assert.deepEqual((await call('deleteRecipe', null, cook, sixth.recipes[0].id)).chefs, [])
+// A private sixth dish cannot qualify a chef or expose its steps, photos or reviews.
+const photo = (await call('upload', '/9j/AA==', cook)).key
+assert(photo.startsWith('/media/'))
+const photoStatus = async (cookie) =>
+  (await app.fetch(new Request('http://localhost' + photo, { headers: { cookie } }), { BUCKET }))
+    .status
+const secret = {
+  title: 'Secret sauce',
+  private: true,
+  cuisine: 'indian',
+  instructions: [{ text: 'Mix', photo }],
+}
+const saved = await call('save', secret, cook)
+assert.deepEqual(saved.chefs, [])
+const privateId = saved.recipes[0].id
+assert.equal(saved.recipes[0].versions[0].cuisine, 'Indian')
+assert.equal(await photoStatus(cook), 200)
+assert.equal(await photoStatus(guest), 404)
+assert((await call('save', { title: 'Copy', photo }, guest)).error)
+assert((await call('save', { base: privateId }, guest)).error)
+assert((await call('save', { cuisine: 'Invented' }, cook)).error)
+assert((await rate(privateId, 5)).error)
+assert((await call('cooked', null, guest, privateId)).error)
+assert((await call('cooked', null, cook, privateId)).p.cooked[privateId])
+await call('review', { rating: 5, text: 'Private review' }, cook, privateId)
+assert(!JSON.stringify(await call('open', null, guest)).includes(privateId))
+await call('save', { title: 'Shared sauce', private: false }, cook, privateId)
+const shared = await call('open', null, guest)
+assert.equal(shared.recipes[0].versions.length, 1)
+assert.equal(shared.recipes[0].versions[0].title, 'Shared sauce')
+assert.deepEqual(shared.recipes[0].reviews, [])
+assert(shared.news.some((post) => post.id === privateId))
+assert.equal(await photoStatus(guest), 404)
+await call('save', secret, cook, privateId)
+assert(!JSON.stringify(await call('open', null, guest)).includes(privateId))
+assert((await call('deleteRecipe', null, guest, privateId)).error)
+await call('deleteRecipe', null, cook, privateId)
+console.log('Private recipe, photo and version isolation passed')
 console.log('Login tests passed')
 
 const before = messages.length

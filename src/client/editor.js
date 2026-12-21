@@ -13,7 +13,7 @@ if (manualStepSize) {
   })
   window.addEventListener('resize', fitSteps)
 }
-function recipeLine(kind, value = '', index = 1, picture = '') {
+function recipeLine(kind, value = '', index = 1, picture = '', optional = false) {
   const step = kind === 'step',
     section = kind === 'section'
   const prompt =
@@ -30,6 +30,7 @@ function recipeLine(kind, value = '', index = 1, picture = '') {
   return `<div class="recipeLine ${kind}" data-kind="${kind}">
    ${step ? '<span class="stepIndex">' + index + '</span>' : ''}
    <div class="lineBody">${field.replace('placeholder=', 'aria-label="' + kind + ' ' + index + '" placeholder=')}
+   ${kind === 'ingredient' ? `<label class="optionalChoice"><input type="checkbox" ${optional ? 'checked' : ''}> Optional</label>` : ''}
    ${
      step
        ? `<div class="stepPhoto" data-photo="${E(picture)}">
@@ -116,6 +117,14 @@ function updateTimes(f) {
 function recipeParts(v) {
   return Array.isArray(v.parts) ? v.parts : lines(v.ing || '').map((text) => ({ text }))
 }
+function requiredIngredients(v) {
+  return recipeParts(v)
+    .filter((part) => !part.section && !part.optional)
+    .map((part) => part.text)
+}
+function optionalLabel(part) {
+  return part.optional ? '<small class="stockTag optionalTag">Optional</small>' : ''
+}
 function instructions(v) {
   return Array.isArray(v.instructions)
     ? v.instructions
@@ -133,6 +142,10 @@ function edit(id = '', fork = false) {
   const content = `<div class="recipeEditor">
   ${F('title', 'Recipe name', v.title)}
   <label>Short description (optional)<textarea name="description" rows="2" maxlength="350" placeholder="A little about this dish…">${E(v.description)}</textarea></label>
+  <div class="cols dishSettings">
+  ${cuisineField(cuisineName(v.cuisine) ?? (fork ? '' : v.cuisine))}
+  ${!id || fork || find(id).mine ? choice('Visibility', sel('visibility', ['Shared with members', 'Only me'], v.private ? 'Only me' : 'Shared with members')) : ''}
+  </div>
   ${upload}
   <div class="choices">
   ${choice('Meal', sel('meal', cats.slice(1), v.meal))}
@@ -145,8 +158,8 @@ function edit(id = '', fork = false) {
    ${numeric('serves', 'Servings', v.serves || 2).replace('min=0', 'min=1')}
    <output>${E(v.time || 0)} min total</output>
   </div>
-  <h3>Ingredients</h3>
-  <div id="ingredientList">${parts.map((x, i) => recipeLine(x.section ? 'section' : 'ingredient', x.text, i + 1)).join('')}</div>
+  <h3>Ingredients</h3><small>Optional ingredients stay off shopping lists and won’t count as missing.</small>
+  <div id="ingredientList">${parts.map((x, i) => recipeLine(x.section ? 'section' : 'ingredient', x.text, i + 1, '', x.optional)).join('')}</div>
   <div class="addLines">${B('Section', "addLine('section')", 'plus', 'plain')}${B('Add ingredient', "addLine('ingredient')", 'plus', 'mint')}</div>
   <h3>Utensils needed <small>(optional)</small></h3>
   <div id="utensilList">${
@@ -180,6 +193,7 @@ async function submitRecipe(d, f, id, fork) {
   d.parts = entries('#ingredientList .recipeLine').map(({ line, text }) => ({
     text,
     section: line.dataset.kind === 'section',
+    optional: !!line.querySelector('.optionalChoice input')?.checked,
   }))
   d.ing = d.parts
     .filter((x) => !x.section)
@@ -202,6 +216,24 @@ async function submitRecipe(d, f, id, fork) {
       return toast('Describe the step with this photo')
     }
   }
+  if (d.visibility) d.private = d.visibility === 'Only me'
+  if (
+    id &&
+    !fork &&
+    d.private &&
+    !find(id).private &&
+    !confirm('Make this recipe private? Earlier copies, downloads and prints may still exist.')
+  )
+    return
+  if (
+    id &&
+    find(id).private &&
+    !d.private &&
+    !confirm('Share this recipe and its photos with all members?')
+  )
+    return
+  delete d.visibility
+  d.cuisine = cuisineName(d.cuisine) ?? d.cuisine
   d.veg = d.veg === 'Veg'
   d.cold = d.cold === 'No cooking'
   d.cook = Number(d.cook)

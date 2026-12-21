@@ -1,6 +1,9 @@
 function addUnchecked() {
-  const items = Array.from(D.querySelectorAll('.ingredientCheck:not(:checked)'), (box) => box.value)
-  if (!items.length) return toast('All ingredients are checked. Nothing added.')
+  const items = Array.from(
+    D.querySelectorAll('.ingredientCheck:not(:checked):not([data-optional])'),
+    (box) => box.value,
+  )
+  if (!items.length) return toast('No unchecked required ingredients to add.')
   return addItems(items)
 }
 function newGroceries(items) {
@@ -52,7 +55,7 @@ function shopping() {
     ? `<div class="basketProgress" role="status">${packed.length} of ${total} checked
    <div><span style="width:${(100 * packed.length) / total}%"></span></div></div>`
     : ''
-  const empty = `<section class="panel basketEmpty">${I('shopping-basket')}<h2>Your basket is empty</h2>
+  const empty = `<section class="panel basketEmpty">${I('meadow')}<h2>Your basket is empty</h2>
    <p>Add something above or pick ingredients from a recipe.</p>${B('Browse recipes', 'go(0)', 'cookbook', 'mint')}</section>`
   M.innerHTML = `<div class="basketPage">
    <div class="basketTitle"><h1>Basket${I('flowers')}</h1>${pantryLink()}</div>

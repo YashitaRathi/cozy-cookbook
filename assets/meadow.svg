@@ -1,0 +1,12 @@
+<svg class="meadow" viewBox="0 0 216 102" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="106" cy="89" rx="81" ry="6" fill="#9aa468" opacity=".23"/>
+<path fill="none" stroke="#a58354" stroke-dasharray="2 5" d="M3 52C32 45 15 22 33 34S20 57 26 41Q30 31 51 26M166 47Q188 68 210 46"/>
+<g transform="translate(56 24) rotate(-18)" stroke="#654629" stroke-width="1.6"><path fill="#edf4ed" d="M-4 -4C-18 -13 -2 -22 0 -7C4 -25 18 -12 6 -4Z"/><ellipse rx="12" ry="8" fill="#ffca50"/><path fill="none" stroke-width="4" d="M-6 -6Q-9 0 -6 6M1 -6Q-1 0 1 6"/><circle cx="7" cy="-1" r=".9"/><path d="M7 -7l3 -4"/></g>
+<g transform="translate(160 29) rotate(18)" stroke="#704579" stroke-width="1.5"><path fill="#cda9d7" d="M0 2C-23 -34 -28 0 -12 3C-26 12 -7 24 0 4C9 23 23 11 12 3C30 -2 20 -32 0 2Z"/><path fill="none" d="M-4 -9Q0 -7 0 9Q0 -7 4 -10" stroke-width="2"/><path stroke="#fff8e9" stroke-width="4" d="M-14 -6l2 2M14 -6l-2 2M-10 9h1M10 9h1"/></g>
+<g fill="#7d9951" stroke="#526e3d" stroke-width="1.4"><path d="M69 89Q42 85 34 65Q52 65 58 79Q49 63 57 52Q70 60 69 89M141 90Q143 63 158 59L153 80Q160 65 181 68Q170 88 141 90M93 88Q63 78 67 59L87 73L92 55L105 88"/></g>
+<g stroke="#774730" stroke-width="1.8"><path fill="#fff0ce" d="M96 49Q96 66 88 80C78 98 118 96 113 79Q105 58 110 49ZM124 70Q124 81 120 86Q119 94 136 90Q140 89 135 80L134 70Z"/><path fill="#cf5642" d="M65 51Q72 26 95 19Q120 14 139 47C148 62 60 68 65 51Z"/><path fill="#dc8942" d="M110 72Q124 43 144 61Q165 80 110 72Z"/></g>
+<g fill="#ffefd6"><ellipse cx="85" cy="38" rx="6" ry="4" transform="rotate(-30 85 38)"/><circle cx="104" cy="28" r="4"/><circle cx="110" cy="47" r="6"/><circle cx="126" cy="42" r="3"/><circle cx="77" cy="51" r="3"/><circle cx="128" cy="63" r="3"/><circle cx="140" cy="67" r="2"/></g>
+<path fill="none" stroke="#618044" stroke-width="2" d="M58 88L44 57M164 86L177 60M78 89L74 73"/>
+<g fill="#fffaf1" stroke="#be9956"><path d="M41 54C35 44 49 43 47 53C56 46 60 60 49 59C56 68 42 71 44 61C38 72 27 57 38 58C28 53 38 47 41 54ZM174 57C168 47 182 46 180 56C189 49 193 63 182 62C189 71 175 74 177 64C171 75 160 60 171 61C161 56 171 50 174 57Z"/></g>
+<g fill="#e8ab36"><circle cx="44" cy="57" r="4"/><circle cx="177" cy="60" r="4"/><circle cx="74" cy="72" r="4"/></g>
+</svg>

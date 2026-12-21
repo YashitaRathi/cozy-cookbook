@@ -1,5 +1,6 @@
 [
   "core",
+  "cuisines",
   "cookbook",
   "pantry",
   "photos",
@@ -7,6 +8,8 @@
   "recipes",
   "notes",
   "details",
+  "kitchen",
+  "offline",
   "reviews",
   "collections",
   "basket",

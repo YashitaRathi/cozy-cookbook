@@ -32,7 +32,7 @@ function pantryPage() {
      <label>Ingredients, separated by commas<input name="names" required placeholder="Enter ingredient names" autocomplete="off"></label>
      <button class="primary">${I('plus')}Add to pantry</button>
    </form>
-   ${groups || `<section class="panel basketEmpty">${I('leaf')}<h2>Your pantry is empty</h2><p>Start with a few things you already have at home.</p></section>`}
+   ${groups || `<section class="panel basketEmpty">${I('meadow')}<h2>Your pantry is empty</h2><p>Start with a few things you already have at home.</p></section>`}
  </div>`
 }
 function addStock(form) {
@@ -74,7 +74,7 @@ function ingredientRows(v) {
     .map((x) => {
       if (x.section) return '<h4>' + E(x.text) + '</h4>'
       const available = names.has(ingredientKey(x.text))
-      return `<label><input type="checkbox" class="ingredientCheck" value="${E(x.text)}" ${available ? 'checked' : ''}> ${E(x.text)}${available ? '<small class="stockTag">In pantry</small>' : ''}</label>`
+      return `<label><input type="checkbox" class="ingredientCheck" ${x.optional ? 'data-optional' : ''} value="${E(x.text)}" ${available ? 'checked' : ''}> ${E(x.text)}${optionalLabel(x)}${available ? '<small class="stockTag">In pantry</small>' : ''}</label>`
     })
     .join('')
 }
@@ -101,15 +101,15 @@ function match(d) {
   $('#matches').innerHTML =
     R.filter((r) => !r.hidden && (!d.cold || V(r).cold))
       .map((r) => {
-        let a = lines(V(r).ing),
+        let a = requiredIngredients(V(r)),
           m = a.filter((x) => !items.has(ingredientKey(x)))
         return [
-          m.length / a.length,
+          m.length / Math.max(1, a.length),
           panel(
             link(r) +
               (m.length
                 ? m.length + (m.length === 1 ? ' ingredient missing' : ' ingredients missing')
-                : 'All ingredients matched'),
+                : 'No required ingredients missing'),
           ),
         ]
       })

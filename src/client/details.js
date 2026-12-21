@@ -12,6 +12,7 @@ function detail(id, n) {
       '</small><h2>' +
       E(v.title) +
       '</h2>' +
+      recipeLabels(r, v) +
       recipeIntro(v) +
       '<p>Created by ' +
       E(r.creator) +
@@ -19,6 +20,8 @@ function detail(id, n) {
       '</p>' +
       cover(v) +
       meta(v) +
+      (n == null ? recipeTools(r) : '') +
+      '<details class="dishActions"><summary>Recipe options</summary>' +
       row(
         B('Add my own twist', 'edit(' + j + ',true)', 'copy', 'mint') +
           B('Save', 'collect(' + j + ')', 'bookmark') +
@@ -29,7 +32,7 @@ function detail(id, n) {
             ? B('Delete recipe', 'confirmDelete(' + j + ')', 'trash-2', 'danger')
             : ''),
       ) +
-      '<h3>Ingredients · ' +
+      '</details><h3>Ingredients · ' +
       E(v.serves) +
       ' servings</h3>' +
       ingredientRows(v) +
