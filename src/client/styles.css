@@ -1146,6 +1146,16 @@ main:has(.welcome) {
 .entry .flowers {
   width: 85px;
 }
+.accountLinks {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.accountLinks button {
+  text-align: center;
+  text-wrap: balance;
+}
 .flourish {
   display: flex;
   align-items: center;
@@ -3298,7 +3308,7 @@ dialog.welcomeGuide {
   .dishTools .primary { flex-basis: 100% }
   .recipeEditor h3 { margin-top: 26px }
   .recipeEditor .recipeLine + .recipeLine { margin-top: 16px }
-  .accountLinks { display: grid; gap: 12px }
+  .accountLinks { gap: 12px }
   .entryOptions { row-gap: 8px }
   .entry #resend { margin: 10px auto 0 }
   .entry .primary { margin-top: 14px }
