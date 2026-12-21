@@ -63,6 +63,7 @@ function toggleCuisines() {
 function pickCuisine(option) {
   const input = $('#dishCuisine')
   input.value = option.textContent
+  input.dispatchEvent(new Event('change', { bubbles: true }))
   input.setCustomValidity('')
   $('#cuisineError').textContent = ''
   input.focus()

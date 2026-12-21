@@ -58,6 +58,7 @@ function stepPhotoAction(btn, remove = false) {
     box.dataset.photo = ''
     input.value = ''
     updatePhoto(input)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
   } else input.click()
 }
 function lineOptions(btn) {
@@ -100,6 +101,7 @@ function changeLine(button, delta) {
   if (list.id !== 'utensilList' && !list.querySelector('.ingredient,.step'))
     list.insertAdjacentHTML('beforeend', recipeLine(list.id === 'stepList' ? 'step' : 'ingredient'))
   numberLines(list)
+  list.dispatchEvent(new Event('input', { bubbles: true }))
 }
 function addLine(kind) {
   D.querySelector('.lineMenu[aria-expanded=true]')?.click()
@@ -108,6 +110,7 @@ function addLine(kind) {
   )
   list.insertAdjacentHTML('beforeend', recipeLine(kind))
   numberLines(list)
+  list.dispatchEvent(new Event('input', { bubbles: true }))
   list.lastElementChild.querySelector('input,textarea').focus()
 }
 function updateTimes(f) {
@@ -130,8 +133,8 @@ function instructions(v) {
     ? v.instructions
     : lines(v.steps || '').map((text) => ({ text }))
 }
-function edit(id = '', fork = false, draft = null) {
-  const v = id ? V(find(id)) : draft || {},
+function edit(id = '', fork = false, draft = null, saved = null) {
+  const v = saved?.data || (id ? V(find(id)) : draft || {}),
     parts = recipeParts(v),
     steps = instructions(v)
   if (!parts.length) parts.push({ text: '' })
@@ -148,14 +151,14 @@ function edit(id = '', fork = false, draft = null) {
   </div>
   ${upload}
   <div class="choices">
-  ${choice('Meal', sel('meal', cats.slice(1), v.meal))}
-  ${choice('Food type', sel('veg', ['Veg', 'Non-veg'], v.veg === false ? 'Non-veg' : 'Veg'))}
-  ${choice('Method', sel('cold', ['Cooking', 'No cooking'], v.cold ? 'No cooking' : 'Cooking').replace('<select', '<select onchange="updateTimes(this.form)"'))}
+  ${choice('Meal', categoryChoice('meal', cats.slice(1), recipeMeal(v)))}
+  ${choice('Food type', categoryChoice('veg', ['Veg', 'Non-veg'], v.veg === false ? 'Non-veg' : v.veg || (!draft && !saved) ? 'Veg' : ''))}
+  ${choice('Method', categoryChoice('method', cookingMethods, id && !saved ? recipeMethod(v) : v.method))}
   </div>
   <div class="times" oninput="updateTimes(this.closest('form'))">
    ${numeric('prep', 'Prep time (min)', v.prep ?? (v.cold ? v.time : 0))}
    ${numeric('cook', 'Cooking time (min)', v.cook ?? (v.cold ? 0 : v.time))}
-   ${numeric('serves', 'Servings', v.serves || 2).replace('min=0', 'min=1')}
+   ${numeric('serves', 'Servings', v.serves ?? 2).replace('min=0', 'min=1')}
    <output>${E(v.time || 0)} min total</output>
   </div>
   <h3>Ingredients</h3><small>Optional ingredients stay off shopping lists and won’t count as missing.</small>
@@ -179,19 +182,12 @@ function edit(id = '', fork = false, draft = null) {
     '<h2>' +
       (fork ? 'Add my own twist' : id ? 'Edit recipe' : 'Write a recipe') +
       '</h2>' +
-      (!id ? importPanel(draft) : '') +
-      form(content, 'Save recipe', "(d,f)=>submitRecipe(d,f,'" + id + "'," + fork + ')'),
+      '<div class="draftInfo"><small role="status">Drafts save on this device only.</small>' +
+      B('Drafts', 'openDrafts()', 'pencil', 'plain') + '</div>' +
+      (!id ? importPanel(draft || (v.source ? v : null)) : '') +
+      form(content, 'Save recipe', "(d,f)=>submitRecipe(d,f,'" + id + "'," + fork + ')', B('Save draft','keepDraft(this.form)')),
   )
-  if (draft) {
-    const form = D.querySelector('.recipeEditor').closest('form')
-    for (const name of ['veg', 'meal', 'cold']) {
-      if (draft[name] !== undefined) continue
-      const field = form.elements[name]
-      field.add(new Option('Choose…', '', true, true), 0)
-      field.value = ''
-      field.required = true
-    }
-  }
+  if (S.uid) bindDraft(id, fork, saved, draft)
   if (manualStepSize) fitSteps()
 }
 async function submitRecipe(d, f, id, fork) {
@@ -246,7 +242,6 @@ async function submitRecipe(d, f, id, fork) {
   delete d.visibility
   d.cuisine = cuisineName(d.cuisine) ?? d.cuisine
   d.veg = d.veg === 'Veg'
-  d.cold = d.cold === 'No cooking'
   d.cook = Number(d.cook)
   d.prep = Number(d.prep)
   d.time = d.cook + d.prep
@@ -265,6 +260,8 @@ async function submitRecipe(d, f, id, fork) {
     d.photo = await photo(d.file, id ? V(find(id)).photo : '')
     delete d.file
     await api('save', d, fork ? '' : id)
+    if (!S) return
+    await finishDraft(f)
     go(0)
     detail(fork || !id ? R[0].id : id)
   } catch (err) {

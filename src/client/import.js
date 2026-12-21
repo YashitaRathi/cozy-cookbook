@@ -3,7 +3,7 @@ Description: A quick dip for vegetables.
 Cuisine: Greek
 Meal: Snacks
 Food type: Veg
-Method: No cooking
+Method: Cooking
 Servings: 2
 Prep time: 5 minutes
 Cooking time: 0 minutes
@@ -253,8 +253,8 @@ function parseRecipeFile(source, filename) {
         break
       case 'method':
       case 'cooking method':
-        if (!/^(no[- ]?cook(ing)?|cooking)$/i.test(value)) return false
-        draft.cold = /^no/i.test(value)
+        draft.method = cookingMethods.find(m => m.toLowerCase() === value.toLowerCase())
+        if (!draft.method && !/^no[- ]?cook(ing)?$/i.test(value)) return false
         break
       case 'serves':
       case 'servings':
@@ -305,8 +305,8 @@ function parseRecipeFile(source, filename) {
       if (!section && line.includes(' · ')) {
         for (const item of line.split(' · ')) {
           if (cuisineName(item)) draft.cuisine = cuisineName(item)
-          else if (cats.includes(item)) draft.meal = item
-          else if (item === 'No cooking') draft.cold = true
+          else if (cats.includes(item) || item === 'Desserts') draft.meal = recipeMeal({meal:item})
+          else if (cookingMethods.includes(item)) draft.method = item
           else metadata('food type', item)
         }
         continue
@@ -366,10 +366,8 @@ function parseRecipeFile(source, filename) {
   if (draft.parts.length + draft.instructions.length + draft.utensils.length > 400)
     throw new RecipeFileError('Choose a single recipe with fewer than 400 entries.')
   draft.title ||= filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ')
-  if (draft.cold && draft.prep == null && draft.cook == null) draft.prep = draft.time
   draft.prep ??= 0
   draft.cook ??= Math.max(0, (draft.time || 0) - draft.prep)
   draft.time = draft.prep + draft.cook
-  if (draft.cook && draft.cold === undefined) draft.cold = false
   return draft
 }

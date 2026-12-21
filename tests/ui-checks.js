@@ -65,8 +65,8 @@ R[1].hidden = true
 if (shelfIds(MY_RECIPES).size) throw Error('Hidden recipes on shelf')
 R[1].hidden = false
 go(0)
-quick(4)
-if (filter.meal !== 'Breakfast' || !filterSummary().includes('Breakfast'))
+quick(3)
+if (filter.meal !== 'Starter' || !filterSummary().includes('Starter'))
   throw Error('Meal filter')
 filter.time = '10'
 resetFilters()
@@ -110,6 +110,14 @@ if (!D.innerHTML.includes('Use &lt;less> salt') || !D.innerHTML.includes('sticky
   throw Error('Existing private note')
 detail('11')
 edit()
+if (!D.innerHTML.includes('Save draft') || !D.innerHTML.includes('openDrafts()'))
+  throw Error('Draft actions missing')
+if (cats.slice(1).join('|') !== 'Starter|Main Course|Dessert|Bread|Snacks|Drinks|Quick Bites|Salad' ||
+    cookingMethods.join('|') !== 'Cooking|Baking|Steaming|Frying|Roasting')
+  throw Error('Recipe categories')
+if (recipeMeal({meal: 'Desserts'}) !== 'Dessert' || recipeMethod({cold: true}) !== 'No cooking' ||
+    !categoryChoice('meal', cats.slice(1), 'Lunch').includes('Choose…'))
+  throw Error('Legacy recipe labels')
 edit('11', true)
 historyView('11')
 schedule('11')
@@ -251,7 +259,7 @@ if (
 const imported = parseRecipeFile(recipeExample, 'sample.txt')
 if (imported.parts.length !== 3 || !imported.parts[2].optional ||
     imported.instructions.length !== 2 || imported.cuisine !== 'Greek' ||
-    imported.time !== 5 || imported.serves !== 2 || !imported.cold ||
+    imported.time !== 5 || imported.serves !== 2 || imported.method !== 'Cooking' ||
     imported.veg !== true || imported.meal !== 'Snacks' || imported.utensils.length !== 2)
   throw Error('Incomplete recipe import')
 const basic = parseRecipeFile(

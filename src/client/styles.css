@@ -3350,3 +3350,17 @@ dialog.welcomeGuide {
 .importPanel button { justify-self: start }
 .importPanel summary, .importPanel a { color: var(--forest); font-weight: bold; cursor: pointer }
 .importPanel pre { white-space: pre-wrap; font: inherit; max-height: 220px; overflow: auto; background: var(--field); padding: 12px; border-radius: 8px }
+
+.draftInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+}
+.draftInfo button { flex: none; color: var(--forest) }
+.draftRow .pairedActions, .recipeEditor + .pairedActions { margin-top: 18px }
+.draftRow h3 { margin: 0 0 6px }
+@media (max-width: 640px) {
+  .shelfActions .primary { grid-column: auto }
+}

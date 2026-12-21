@@ -6,9 +6,9 @@ function detail(id, n) {
     base = find(r.base)
   pop(
     '<small>' +
-      E(v.meal) +
+      E(recipeMeal(v)) +
       ' · ' +
-      (v.cold ? 'No cooking' : 'Cooking') +
+      E(recipeMethod(v)) +
       '</small><h2>' +
       E(v.title) +
       '</h2>' +

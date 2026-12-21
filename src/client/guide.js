@@ -13,7 +13,7 @@ const guideSteps = [
     steps: [
       'Tap <b>Write a recipe</b>. Give it a name and choose a cuisine if you like.',
       'Under <b>Visibility</b>, choose <b>Only me</b> for a private recipe. The default shares it with all members.',
-      'Add each ingredient and step in its own box, then tap <b>Save recipe</b>.',
+      'Add each ingredient and step in its own box, then tap <b>Save recipe</b>. To finish later, tap <b>Save draft</b> and return to <b>My Recipe Shelf → Drafts</b> in this browser.',
     ],
   },
   {

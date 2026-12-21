@@ -210,10 +210,10 @@ function printDish(id) {
     )
     .join('')
   const info = [
-    v.meal,
+    recipeMeal(v),
     v.cuisine,
     typeof v.veg === 'boolean' ? (v.veg ? 'Vegetarian' : 'Non-vegetarian') : '',
-    v.cold ? 'No cooking' : '',
+    v.meal || v.method ? recipeMethod(v) : '',
   ].filter(Boolean)
   const ingredients = parts
     .map((x) =>

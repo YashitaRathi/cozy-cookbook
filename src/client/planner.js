@@ -3,15 +3,14 @@ const day = (d = new Date()) =>
       d.getFullYear(),
       String(d.getMonth() + 1).padStart(2, '0'),
       String(d.getDate()).padStart(2, '0'),
-    ].join('-'),
-  meals = ['Breakfast', 'Lunch', 'Dinner', 'Snacks']
+    ].join('-')
 function schedule(id, date = day()) {
   if (!R.some((x) => !x.hidden)) return toast('Write your first recipe before planning a meal.')
   pop(
     '<h2>Plan meal</h2>' +
       form(
         F('date', 'Date', date, 'date') +
-          sel('meal', meals, id ? V(find(id)).meal : '') +
+          '<label>Meal' + categoryChoice('meal', cats.slice(1), id ? recipeMeal(V(find(id))) : '') + '</label>' +
           '<label>Recipe<select name=id>' +
           R.filter((x) => !x.hidden)
             .map(
@@ -56,7 +55,7 @@ function planner() {
         const remove = B('Remove', "P.plan['" + k + "'].splice(" + j + ',1);save()', 'x')
         return (
           '<div class="mealRow"><span>' +
-          E(x.meal) +
+          E(recipeMeal(x)) +
           '</span>' +
           (r ? link(r) : '<span>Unavailable</span>') +
           remove +

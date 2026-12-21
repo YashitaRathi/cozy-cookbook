@@ -1,6 +1,16 @@
 let nav = ['Our Cookbook', 'Weekly Menu', 'Basket', 'My Recipe Shelf'],
-  cats = ['All recipes', 'Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Desserts', 'Drinks'],
-  ci = ['layout-grid', 'coffee', 'sun', 'moon', 'sandwich', 'cake-slice', 'cup-soda']
+  cats = ['All recipes', 'Starter', 'Main Course', 'Dessert', 'Bread', 'Snacks', 'Drinks', 'Quick Bites', 'Salad']
+const cookingMethods = ['Cooking', 'Baking', 'Steaming', 'Frying', 'Roasting']
+function recipeMeal(v) {
+  return v.meal === 'Desserts' ? 'Dessert' : v.meal
+}
+function recipeMethod(v) {
+  return v.method || (v.cold ? 'No cooking' : 'Cooking')
+}
+function categoryChoice(name, values, value) {
+  const select = sel(name, values, value).replace('<select', '<select required')
+  return values.includes(value) ? select : select.replace('>', '><option disabled selected value="">Choose…</option>')
+}
 // Keep the automatic shelf separate from user-named collections.
 const MY_RECIPES = Symbol('My Recipes')
 function shelfIds(folder) {
@@ -97,6 +107,7 @@ function render() {
       : page === 3
         ? '<div class="shelfActions">' +
           writeRecipe +
+          B('Drafts', 'openDrafts()', 'pencil') +
           B('Offline recipes', 'offlineShelf()', 'book-open') +
           B('My Notes', 'myNotes()', 'pencil', 'mint') +
           '</div>'
@@ -115,7 +126,7 @@ function render() {
     B('Filters', 'filters()', 'sliders-horizontal') +
     B('What can I cook?', 'pantry()', 'chef-hat', 'mint') +
     '</div><div class=chips>' +
-    ['All recipes', 'Veg', 'Non-veg', 'No cooking', ...cats.slice(1)]
+    ['All recipes', 'Veg', 'Non-veg', ...cats.slice(1)]
       .map((x, i) =>
         B(
           x,
@@ -124,8 +135,7 @@ function render() {
           (i === 0 && !activeFilters()) ||
             (i === 1 && filter.diet === 'Veg') ||
             (i === 2 && filter.diet === 'Non-veg') ||
-            (i === 3 && filter.method === 'No cooking') ||
-            (i > 3 && filter.meal === cats[i - 3])
+            (i > 2 && filter.meal === cats[i - 2])
             ? 'active'
             : '',
         ),
@@ -191,11 +201,11 @@ function cards() {
       let v = V(r)
       return (
         !r.hidden &&
-        (!f.meal || f.meal === v.meal) &&
+        (!f.meal || f.meal === recipeMeal(v)) &&
         (!f.cuisine || cuisineKey(v.cuisine) === cuisineKey(f.cuisine)) &&
         (!f.mine || r.mine) &&
         (!f.diet || v.veg === (f.diet === 'Veg')) &&
-        (!f.method || v.cold === (f.method === 'No cooking')) &&
+        (!f.method || recipeMethod(v) === f.method) &&
         (!f.time || +v.time <= +f.time) &&
         (!f.kcal || (hasValue(v.kcal) && +v.kcal <= +f.kcal)) &&
         (!query ||
@@ -226,7 +236,7 @@ function cards() {
           (r.reviews.length
             ? '★ ' +
               (r.reviews.reduce((s, x) => s + Number(x.rating), 0) / r.reviews.length).toFixed(1)
-            : I(v.cold ? 'leaf' : 'cooking-pot') + (v.cold ? 'No cooking' : E(v.meal))) +
+            : I('cooking-pot') + E(recipeMeal(v))) +
           '</small></div></div></article>'
         )
       })
@@ -289,7 +299,7 @@ function filters() {
         choice('meal', 'Meal', cats.slice(1)) +
           choice('cuisine', 'Cuisine', cuisines()) +
           choice('diet', 'Food type', ['Veg', 'Non-veg']) +
-          choice('method', 'Method', ['Cooking', 'No cooking']) +
+          choice('method', 'Method', cookingMethods) +
           F('time', 'Maximum minutes', filter.time, 'number').replace('required', '') +
           F('kcal', 'Maximum kcal', filter.kcal, 'number').replace('required', '') +
           '<label><input type=checkbox name=mine ' +
