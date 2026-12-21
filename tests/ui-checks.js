@@ -176,3 +176,7 @@ if (
   M.innerHTML.includes('admin')
 )
   throw Error('Email sign-in')
+if (location.pathname !== '/login') throw Error('Sign-in URL')
+for (const [id, path] of Object.entries(sectionPaths)) {
+  if (sectionId(path) !== Number(id)) throw Error('Section URL lookup')
+}

@@ -3,7 +3,7 @@ const read = (path) => readFileSync(path, 'utf8')
 const icons = { ...JSON.parse(read('assets/icons.json')), cottage: read('assets/cottage.svg') }
 // Strengthen fine outlines for the small size of a browser tab.
 const favicon = icons.kitten.replace('stroke-width="6.5"', 'stroke-width="10"')
-const shared = read('src/shared/groceries.js')
+const shared = [read('src/shared/routes.js'), read('src/shared/groceries.js')].join('\n;\n')
 const features = JSON.parse(read('src/client/features.json'))
 const client = [shared, ...features.map((name) => read('src/client/' + name + '.js'))].join('\n;\n')
 let css = read('src/client/styles.css')

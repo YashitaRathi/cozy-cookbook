@@ -1189,6 +1189,7 @@ main:has(.welcome) {
   width: 100%;
   display: block;
 }
+.entry label[for='mailCode'],
 .entry label[for='loginEmail'],
 .entry label[for='displayName'],
 .entry label[for='pass'] {
@@ -1243,6 +1244,7 @@ main:has(.welcome) {
     height: 48px;
   }
 }
+.entry #mailCode,
 .entry #loginEmail,
 .entry #displayName {
   width: 100%;
@@ -2633,10 +2635,6 @@ dialog button[hidden] {
 .entry #mailStatus {
   margin: 12px 0;
   font-size: 15px;
-}
-.entry #mailCode {
-  letter-spacing: .15em;
-  margin-top: 5px;
 }
 .entry #resend {
   margin: 8px auto 0;

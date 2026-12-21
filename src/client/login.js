@@ -1,4 +1,7 @@
 function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
+  if (location.pathname !== '/login') {
+    history.replaceState({ destination: location.pathname }, '', '/login')
+  }
   const forgot = mode === 'forgot'
   const signup = mode === 'register',
     linking = mode === 'linkEmail'
@@ -16,6 +19,7 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
       : linking
         ? 'Use your previous sign-in name and password to keep your cookbook.'
         : 'Sign in to Cozy Cookbook.'
+  document.title = (mode === 'login' ? 'Sign in' : title) + ' · Cozy Cookbook'
   if (D.open) D.close()
   $('header').innerHTML = ''
   S = P = R = null
@@ -134,6 +138,7 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
         if (checking) code.select()
         return
       }
+      page = sectionId(history.state?.destination)
       await api('open')
       scrollTo(0, 0)
     } catch {
@@ -159,6 +164,7 @@ async function startLogin() {
   const account = await request('identify')
   if (!account.signedIn) return welcome(account)
   try {
+    page = sectionId(history.state?.destination || location.pathname)
     await api('open')
   } catch {
     welcome({ error: 'Could not open your cookbook. Please try again.' })

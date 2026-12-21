@@ -121,7 +121,7 @@ export default {
       return new Response(favicon, {
         headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' },
       })
-    if (path === '/' || path === '/login')
+    if (path === '/' || path === '/login' || Object.values(sectionPaths).includes(path))
       return new Response(html, {
         headers: { 'Content-Type': 'text/html;charset=UTF-8', 'Cache-Control': 'no-store' },
       })

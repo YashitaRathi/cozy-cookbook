@@ -44,7 +44,12 @@ function shelfFolders() {
       '</div>',
   )
 }
+window.onpopstate = () => {
+  if (S) go(sectionId(location.pathname))
+  else startLogin()
+}
 function go(i, folder = '') {
+  if (location.pathname !== sectionPaths[i]) history.pushState(null, '', sectionPaths[i])
   page = i
   collection = folder
   q = ''
@@ -54,6 +59,9 @@ function go(i, folder = '') {
   scrollTo(0, 0)
 }
 function render() {
+  if (location.pathname !== sectionPaths[page]) history.replaceState(null, '', sectionPaths[page])
+  const title = nav[page] || { 4: 'Nutrition', 6: 'My Pantry', 7: 'Popular Chefs' }[page]
+  document.title = title + ' · Cozy Cookbook'
   $('header').innerHTML =
     '<div><div class=brand>' +
     I('kitten') +
