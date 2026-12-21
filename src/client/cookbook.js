@@ -1,6 +1,6 @@
 let nav = ['Our Cookbook', 'Weekly Menu', 'Basket', 'My Recipe Shelf'],
   cats = ['All recipes', 'Starter', 'Main Course', 'Dessert', 'Bread', 'Snacks', 'Drinks', 'Quick Bites', 'Salad']
-const cookingMethods = ['Cooking', 'Baking', 'Steaming', 'Frying', 'Roasting']
+const cookingMethods = ['Cooking', 'Baking', 'Steaming', 'Frying', 'Roasting', 'No cooking']
 function recipeMeal(v) {
   return v.meal === 'Desserts' ? 'Dessert' : v.meal
 }

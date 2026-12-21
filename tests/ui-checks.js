@@ -113,7 +113,7 @@ edit()
 if (!D.innerHTML.includes('Save draft') || !D.innerHTML.includes('openDrafts()'))
   throw Error('Draft actions missing')
 if (cats.slice(1).join('|') !== 'Starter|Main Course|Dessert|Bread|Snacks|Drinks|Quick Bites|Salad' ||
-    cookingMethods.join('|') !== 'Cooking|Baking|Steaming|Frying|Roasting')
+    cookingMethods.join('|') !== 'Cooking|Baking|Steaming|Frying|Roasting|No cooking')
   throw Error('Recipe categories')
 if (recipeMeal({meal: 'Desserts'}) !== 'Dessert' || recipeMethod({cold: true}) !== 'No cooking' ||
     !categoryChoice('meal', cats.slice(1), 'Lunch').includes('Choose…'))
@@ -256,10 +256,12 @@ if (
 )
   throw Error('Optional ingredient controls')
 
+if (parseRecipeFile(recipeExample.replace('Method: No cooking', 'Method: Baking'), 'baked.txt').method !== 'Baking')
+  throw Error('Baking import')
 const imported = parseRecipeFile(recipeExample, 'sample.txt')
 if (imported.parts.length !== 3 || !imported.parts[2].optional ||
     imported.instructions.length !== 2 || imported.cuisine !== 'Greek' ||
-    imported.time !== 5 || imported.serves !== 2 || imported.method !== 'Cooking' ||
+    imported.time !== 5 || imported.serves !== 2 || imported.method !== 'No cooking' ||
     imported.veg !== true || imported.meal !== 'Snacks' || imported.utensils.length !== 2)
   throw Error('Incomplete recipe import')
 const basic = parseRecipeFile(

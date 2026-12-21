@@ -3,7 +3,7 @@ Description: A quick dip for vegetables.
 Cuisine: Greek
 Meal: Snacks
 Food type: Veg
-Method: Cooking
+Method: No cooking
 Servings: 2
 Prep time: 5 minutes
 Cooking time: 0 minutes
@@ -254,7 +254,10 @@ function parseRecipeFile(source, filename) {
       case 'method':
       case 'cooking method':
         draft.method = cookingMethods.find(m => m.toLowerCase() === value.toLowerCase())
-        if (!draft.method && !/^no[- ]?cook(ing)?$/i.test(value)) return false
+        if (!draft.method) {
+          if (!/^no[- ]?cook(ing)?$/i.test(value)) return false
+          draft.method = 'No cooking'
+        }
         break
       case 'serves':
       case 'servings':
