@@ -1,0 +1,325 @@
+.basketPage {
+  width: min(100%, 840px);
+  margin: auto;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.basketTitle,
+.groceryHead,
+.groceryHead h2,
+.grocery,
+.grocery label,
+.basketAdd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.basketTitle,
+.groceryHead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.basketProgress {
+  width: clamp(120px, 25%, 205px);
+  font-size: 14px;
+  text-align: right;
+  font-weight: 750;
+  color: var(--forest);
+}
+.basketProgress div {
+  margin-top: 6px;
+  background: var(--lavender);
+  height: 7px;
+  border-radius: 9px;
+}
+.basketProgress span {
+  display: block;
+  background: var(--purple);
+  height: 100%;
+  border-radius: inherit;
+}
+.basketPage .panel,
+.basketPage input,
+.basketPage label,
+.basketPage h2 {
+  margin: 0;
+}
+.basketAdd input {
+  min-width: 0;
+  flex: 1;
+}
+.basketAdd button {
+  min-height: 49px;
+}
+.groceries {
+  padding-block: 14px;
+}
+.groceryHead {
+  padding-block: 2px 12px;
+  gap: 5px;
+}
+.groceryHead h2 {
+  font-size: 25px;
+  gap: 9px;
+}
+.groceryHead h2 svg {
+  width: 24px;
+  height: 24px;
+}
+.groceryHead small,
+.grocery b {
+  font: 750 14px var(--body);
+  color: var(--forest);
+  background: var(--mist);
+  border-radius: 20px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.grocery,
+.groceries p {
+  border-top: 1px dashed var(--line);
+}
+.grocery label {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  font-size: 17px;
+  min-height: 57px;
+  padding-block: 9px;
+  color: var(--ink);
+}
+.grocery label span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.grocery input[type='checkbox'] {
+  flex: none;
+  margin: 0;
+  width: 21px;
+  height: 21px;
+  cursor: pointer;
+}
+.grocery .plain {
+  width: 44px;
+  height: 44px;
+  color: var(--edge);
+}
+.packed .grocery label span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.packed h2,
+.packed button {
+  color: var(--plum);
+}
+.packed small {
+  background: var(--lavender);
+  color: var(--plum);
+}
+.groceries p {
+  margin: 0;
+  padding: 16px 0 4px;
+}
+.basketEmpty {
+  text-align: center;
+  padding: 44px 16px;
+}
+.basketEmpty > svg {
+  width: 66px;
+  height: 66px;
+  color: var(--purple);
+  margin-bottom: 14px;
+}
+.basketEmpty h2 {
+  font-size: 27px;
+}
+.basketEmpty button {
+  margin: 20px auto 0;
+}
+@media (max-width: 600px) {
+  .basketPage {
+    gap: 13px;
+  }
+  .basketPage .panel {
+    padding: 13px;
+  }
+  .basketPage .basketEmpty {
+    padding-block: 34px;
+  }
+  .basketAdd {
+    gap: 8px;
+  }
+  .basketAdd input {
+    padding-inline: 9px;
+  }
+  .basketAdd button {
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  .groceryHead h2 {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .groceryHead button {
+    font-size: 13px;
+    padding: 9px 3px;
+    gap: 4px;
+  }
+  .grocery,
+  .grocery label {
+    gap: 9px;
+  }
+  .basketTitle h1 svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .basketAdd button svg,
+  .groceryHead button svg {
+    display: none;
+  }
+}
+.basketPage .basketProgress {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.basketProgress div {
+  margin: 0;
+  flex: 1;
+}
+.stockForm {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: end;
+  gap: 14px;
+}
+.stockForm p {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.stockForm label {
+  min-width: 0;
+}
+.stockForm select,
+.stockForm label input,
+.stockForm button {
+  height: 50px;
+  margin-top: 5px;
+}
+.stockGroup h2 {
+  font-size: 25px;
+}
+.stockGroup > div,
+.stockItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.stockGroup > div {
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.stockItem,
+.stockTag {
+  color: var(--forest);
+  background: var(--mist);
+  border-radius: 22px;
+}
+.stockItem {
+  padding-left: 16px;
+  max-width: 100%;
+  font-weight: 700;
+}
+.stockItem button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+  color: var(--plum);
+  border-radius: 50%;
+}
+.stockItem svg {
+  width: 17px;
+}
+.stockTag {
+  display: inline-block;
+  padding: 2px 9px;
+  margin-left: 7px;
+  font-weight: 750;
+}
+@media (max-width: 720px) {
+  .stockForm {
+    grid-template-columns: 100%;
+  }
+  .pantryPage .basketTitle h1 svg {
+    display: none;
+  }
+}
+.basketAdd {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+.basketAdd label {
+  min-width: 0;
+}
+.basketAdd label input {
+  margin-top: 5px;
+  height: 50px;
+}
+.basketAdd button {
+  height: 50px;
+}
+.grocery label span {
+  flex: 1;
+}
+.grocery label b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 40%;
+  text-align: center;
+}
+@media (max-width: 540px) {
+  .basketAdd {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .basketAdd button {
+    grid-column: 1/-1;
+  }
+}
+.mealLog {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+.loggedMeal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  max-width: 540px;
+}
+.loggedMeal span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mealLog > button {
+  max-width: 100%;
+  white-space: normal;
+}
+.avatar img,
+.chefPortrait img {
+  display: block;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}

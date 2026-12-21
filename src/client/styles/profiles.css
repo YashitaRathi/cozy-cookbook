@@ -1,0 +1,125 @@
+.chefLink {
+  margin-left: auto;
+  color: var(--plum);
+  background: var(--lavender);
+  border-color: var(--lavender);
+}
+.chefPage {
+  max-width: 1050px;
+  margin: auto;
+}
+.chefPage > button {
+  margin-bottom: 14px;
+}
+.chefPage > p {
+  margin: 12px 0 24px;
+}
+.chefGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 20px;
+}
+.chefCard.panel {
+  margin: 0;
+}
+.chefIdentity,
+.chefDish {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.chefPortrait {
+  overflow: hidden;
+  grid-template: 100% / 100%;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--lavender);
+  color: var(--plum);
+  font: 700 32px var(--display);
+}
+.chefIdentity h2 {
+  font-size: 26px;
+  margin: 0 0 6px;
+}
+.chefCard p {
+  white-space: pre-line;
+  margin: 18px 0;
+}
+.chefCard h3 {
+  font-size: 21px;
+  margin: 20px 0 8px;
+}
+.chefDish.plain {
+  width: 100%;
+  text-align: left;
+  padding: 13px 2px;
+  white-space: normal;
+  border-top: 1px dashed var(--line);
+  border-radius: 0;
+}
+.chefDish span {
+  flex: 1;
+  min-width: 0;
+}
+.chefCard strong {
+  white-space: nowrap;
+  color: var(--plum);
+}
+.profileForm [hidden] {
+  display: none;
+}
+.profileForm .primary {
+  margin: 16px 0 22px;
+}
+.profileForm textarea {
+  display: block;
+  width: 100%;
+}
+@media (max-width: 850px) {
+  main > .between:has(.chefLink) h1 svg {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  main > .between:has(.chefLink) h1 {
+    grid-column: 1;
+    font-size: clamp(20px, 5.8vw, 28px);
+    align-self: center;
+  }
+  .chefLink {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 8px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .chefIdentity {
+    gap: 10px;
+    font-size: 14px;
+  }
+  .chefPortrait {
+    width: 66px;
+    height: 66px;
+  }
+  .chefIdentity h2 {
+    font-size: 22px;
+  }
+}
+
+.opening {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  min-height: 65vh;
+  color: var(--forest);
+  font: 700 24px var(--display);
+}
+.opening svg {
+  width: 96px;
+  height: 96px;
+}

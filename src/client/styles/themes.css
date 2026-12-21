@@ -1,0 +1,191 @@
+/* Screen palettes leave the paper print stylesheet unchanged. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --paper: #161e19;
+    --surface: #242e26;
+    --ink: #f5eedf;
+    --title: #fff2db;
+    --muted: #cdd6bf;
+    --forest: #afd49e;
+    --sage: #809775;
+    --mist: #334437;
+    --line: #53614f;
+    --edge: #89997b;
+    --oak: #efc28b;
+    --honey: #bb8c5e;
+    --oak-light: #483425;
+    --oak-line: #846342;
+    --lavender: #483858;
+    --purple: #d3aaf3;
+    --plum: #e3c1fa;
+    --meat: #ffa998;
+    --leaf: #a2dfa3;
+    --on-action: #182218;
+    --field: #19221c;
+    --ribbon: #82519d;
+    --on-ribbon: #fff8ef;
+    --post-unread: #392e46;
+    --lavender-edge: #ac8ac3;
+    --note: #392f43;
+  }
+  [data-theme='dark'] body {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(90deg, #9cb79709 50%, transparent 50%),
+      linear-gradient(#9cb79709 50%, transparent 50%);
+  }
+  :where([data-theme='dark']) :is(input, select, textarea) {
+    background-color: var(--field);
+  }
+  [data-theme='dark'] input::file-selector-button {
+    background: var(--lavender);
+    color: var(--plum);
+    border: 1px solid var(--lavender-edge);
+    border-radius: 8px;
+    font: inherit;
+    padding: 5px 9px;
+    margin-right: 8px;
+    cursor: pointer;
+  }
+  [data-theme='dark'] :is(.mint, .chefLink) {
+    border-color: var(--lavender-edge);
+  }
+  [data-theme='dark'] :is(input, textarea):autofill {
+    -webkit-text-fill-color: var(--ink);
+    box-shadow: inset 0 0 0 1000px var(--field);
+  }
+  [data-theme='dark'] select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23cdd6bf' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  [data-theme='dark'] dialog::backdrop {
+    background: #070d09b8;
+  }
+  [data-theme='dark'] header:not(:empty)::after {
+    filter: brightness(0.73);
+  }
+  [data-theme='dark'] .grid article:has(.mark[aria-pressed='true'])::after {
+    border-color: var(--honey);
+    box-shadow: none;
+  }
+  [data-theme='dark'] .garden {
+    background: #20273c;
+  }
+  [data-theme='dark'] .garden > rect {
+    fill: #20273c;
+  }
+  [data-theme='dark'] .garden .nightSky {
+    display: inline;
+  }
+  [data-theme='dark'] .garden > circle,
+  [data-theme='dark'] .garden > path[fill='#fffaf0'],
+  [data-theme='dark'] .garden > path[stroke='#655e46'] {
+    display: none;
+  }
+  [data-theme='dark'] .garden > path,
+  [data-theme='dark'] .garden > use {
+    filter: brightness(0.65);
+  }
+  [data-theme='dark'] .garden [fill='#fff2ce'],
+  [data-theme='dark'] .garden [fill='#fff6df'] {
+    fill: #c3ada0;
+  }
+  [data-theme='dark'] .garden use[href='#pane'] {
+    filter: drop-shadow(0 0 5px #ffd377);
+  }
+  :root[data-preference='candy'] {
+    --paper: #fff0e2;
+    --surface: #fffbfd;
+    --ink: #492038;
+    --title: #ab064d;
+    --muted: #73405c;
+    --forest: #c30858;
+    --sage: #8be2bc;
+    --mist: #d7f9ee;
+    --line: #f6b3ca;
+    --edge: #ac5281;
+    --oak: #883013;
+    --honey: #f68022;
+    --oak-light: #ffe295;
+    --oak-line: #ff9dbf;
+    --lavender: #ebdcff;
+    --purple: #8732b0;
+    --plum: #632478;
+    --meat: #bb1834;
+    --leaf: #007151;
+    --on-action: #ffffff;
+    --field: #ffffff;
+    --ribbon: #d10868;
+    --on-ribbon: #ffffff;
+    --post-unread: #ffebf5;
+    --lavender-edge: #b588e4;
+    --note: #fff2c5;
+    --pulp: none;
+  }
+  [data-preference='candy'] body {
+    background-color: var(--paper);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='96' fill='none' stroke-width='3.5' stroke-linecap='round' opacity='.42'%3E%3Cpath stroke='%23ff539b' d='M12 13l6 4M81 64l-3 6'/%3E%3Cpath stroke='%23ffac14' d='M60 28l5 -5M19 80h6'/%3E%3Cpath stroke='%2345cabb' d='M37 51l-4 5M94 9l4 6'/%3E%3Cpath stroke='%23b08cf9' d='M53 86l5 3M97 40h5'/%3E%3C/svg%3E"),
+      linear-gradient(#ffe1f0, transparent 460px);
+    background-size:
+      108px 96px,
+      100% 460px;
+    background-repeat: repeat, no-repeat;
+  }
+  [data-preference='candy'] header:not(:empty)::after {
+    background: repeating-linear-gradient(
+      120deg,
+      #ff479a 0 16px,
+      #ff962f 16px 32px,
+      #ffdc61 32px 48px,
+      #73e6af 48px 64px,
+      #53cfff 64px 80px,
+      #c088ff 80px 96px
+    );
+    box-shadow: none;
+  }
+  [data-preference='candy'] .primary {
+    box-shadow:
+      inset 0 3px 0 #ffffff45,
+      inset 0 -3px 0 #80023955;
+  }
+  :root[data-preference='meadow'] {
+    --paper: #ede5d2;
+    --surface: #fff8e9;
+    --ink: #38271f;
+    --title: #572e23;
+    --muted: #59483a;
+    --forest: #374e28;
+    --sage: #a7c186;
+    --mist: #dfe9c9;
+    --line: #cdbfaa;
+    --edge: #826451;
+    --oak: #793927;
+    --honey: #b46a55;
+    --oak-light: #efc06e;
+    --oak-line: #d6938a;
+    --lavender: #f3d3c5;
+    --purple: #984238;
+    --plum: #742f28;
+    --meat: #a43327;
+    --leaf: #385c28;
+    --on-action: #fff8e9;
+    --field: #fffdf6;
+    --ribbon: #d6938a;
+    --on-ribbon: #391c18;
+    --post-unread: #ffeddf;
+    --lavender-edge: #b46a55;
+    --note: #fff1cc;
+  }
+  [data-preference='meadow'] body {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(90deg, #b46a5510 50%, transparent 50%),
+      linear-gradient(#b46a5510 50%, transparent 50%);
+  }
+  [data-preference='meadow'] .primary {
+    background: var(--sage);
+    color: var(--ink);
+    border-color: var(--forest);
+  }
+}

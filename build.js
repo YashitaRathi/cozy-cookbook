@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 const read = (path) => readFileSync(path, 'utf8')
 const icons = {
   ...JSON.parse(read('assets/icons.json')),
@@ -16,7 +16,10 @@ const shared = [
 ].join('\n;\n')
 const features = JSON.parse(read('src/client/features.json'))
 const client = [shared, ...features.map((name) => read('src/client/' + name + '.js'))].join('\n;\n')
-let css = read('src/client/styles.css')
+let css = read('src/client/styles.css').replace(
+  /@import ['"]\.\/(styles\/[\w-]+\.css)['"];/g,
+  (_, file) => read('src/client/' + file),
+)
 for (const font of ['nunito', 'playfair-display']) {
   css = css.replace(
     font.toUpperCase() + 'FONT',
@@ -34,6 +37,9 @@ const html = read('src/client/index.html')
 const revision = createHash('sha256').update(html).digest('hex').slice(0, 16)
 const worker = '// UI ' + revision + '\n' + read('src/client/sw.js')
 mkdirSync('dist/server', { recursive: true })
+for (const file of ['accounts.js', 'chefs.js']) {
+  copyFileSync('src/server/' + file, 'dist/server/' + file)
+}
 // These browser modules load only when someone selects a Word document or PDF.
 for (const [target, source] of Object.entries({
   'pdf.mjs': 'pdfjs-dist/legacy/build/pdf.min.mjs',

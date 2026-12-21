@@ -1,0 +1,283 @@
+#printedRecipe {
+  display: none;
+}
+@page {
+  margin: 14mm 16mm;
+}
+@media print {
+  body:has(#printedRecipe) > :not(#printedRecipe) {
+    display: none !important;
+  }
+  dialog::backdrop {
+    background: transparent !important;
+  }
+  body:has(#printedRecipe) {
+    background: white !important;
+    overflow: visible !important;
+    margin: 0;
+  }
+  #printedRecipe {
+    display: block;
+    color: #283b2b;
+    font: 11.5pt/1.45 var(--body);
+    overflow-wrap: anywhere;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .printHead {
+    text-align: center;
+    margin-bottom: 15pt;
+  }
+  .printHead::before {
+    display: block;
+    content: '';
+    height: 10pt;
+    background:
+      linear-gradient(90deg, #81976344 50%, transparent 50%),
+      linear-gradient(#81976344 50%, transparent 50%), #fffaf0;
+    background-size: 10pt 10pt;
+    border-block: 1pt dashed #768563;
+  }
+  #printedRecipe .imprint {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14pt;
+    margin: 12pt 0 6pt;
+    color: var(--oak);
+    font: 700 14pt var(--display);
+  }
+  .imprint span {
+    display: flex;
+    align-items: center;
+    gap: 6pt;
+  }
+  .imprint span svg {
+    width: 26pt;
+    height: 26pt;
+  }
+  #printedRecipe .berries {
+    width: 87pt;
+    height: auto;
+  }
+  .imprint .berries:last-child {
+    transform: scaleX(-1);
+  }
+  #printedRecipe h1 {
+    display: block;
+    text-wrap: balance;
+    font: 700 30pt/1.14 var(--display);
+    margin: 6pt 0;
+    break-after: avoid;
+  }
+  .printBy {
+    font:
+      italic 12pt Georgia,
+      serif;
+    color: var(--oak);
+  }
+  .printInfo {
+    margin: 8pt 0;
+    font-weight: 700;
+    color: var(--forest);
+  }
+  #printedRecipe p {
+    margin: 5pt 0 10pt;
+    white-space: pre-line;
+    orphans: 2;
+    widows: 2;
+  }
+  .printHead p {
+    max-width: 62ch;
+    margin-inline: auto !important;
+  }
+  #printedRecipe dl {
+    display: flex;
+    background: #fcf6e9;
+    border: 1pt dashed var(--honey);
+    border-radius: 9pt;
+    margin: 12pt 0 0;
+    padding: 8pt 0;
+    break-inside: avoid;
+  }
+  #printedRecipe dl div {
+    flex: 1;
+    text-align: center;
+  }
+  #printedRecipe dl div + div {
+    border-left: 1px solid var(--oak-line);
+  }
+  #printedRecipe dt,
+  .printNutrition strong {
+    font: bold 9pt var(--body);
+    letter-spacing: 1pt;
+    text-transform: uppercase;
+    color: var(--oak);
+  }
+  #printedRecipe dd {
+    margin: 2pt 0 0;
+    font: 700 14pt var(--display);
+  }
+  .printColumns {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    gap: 18pt;
+  }
+  .printColumns section:first-child {
+    border-right: 1pt dashed var(--oak-line);
+    padding-right: 13pt;
+  }
+  #printedRecipe h2,
+  #printedRecipe h3 {
+    font: 700 17pt var(--display);
+    margin: 0 0 9pt;
+    break-after: avoid;
+  }
+  #printedRecipe h2 svg {
+    width: 16pt;
+    height: 16pt;
+    color: var(--oak);
+    vertical-align: -1pt;
+  }
+  #printedRecipe h3 {
+    font: 800 11pt var(--body);
+    color: var(--oak);
+    margin: 0;
+  }
+  #printedRecipe ul,
+  #printedRecipe ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  #printedRecipe li {
+    position: relative;
+    white-space: pre-line;
+    break-inside: avoid;
+    margin: 0 0 9pt;
+    padding-left: 26pt;
+  }
+  #printedRecipe ul li {
+    padding-left: 16pt;
+    margin-bottom: 7pt;
+  }
+  #printedRecipe ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 3pt;
+    width: 9pt;
+    height: 9pt;
+    border: 1px solid var(--edge);
+    border-radius: 2pt;
+  }
+  #printedRecipe ul .printGroup ~ li:not(.printGroup) {
+    margin-inline-start: 9pt;
+  }
+  #printedRecipe ul .printGroup {
+    padding: 0;
+    break-after: avoid;
+  }
+  #printedRecipe ul .printGroup::before {
+    display: none;
+  }
+  #printedRecipe ol li b {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 18pt;
+    height: 18pt;
+    text-align: center;
+    border: 1px solid var(--edge);
+    background: var(--mist);
+    border-radius: 50%;
+    font: bold 10pt/16pt var(--body);
+  }
+  #printedRecipe ul + h2,
+  #printedRecipe > div:not(.printColumns) > section + section {
+    margin-top: 16pt;
+  }
+  .printTips {
+    border-left: 2pt solid #aa8abd;
+    background: #faf6fb;
+    padding: 7pt 10pt;
+    margin-top: 14pt;
+    break-inside: avoid;
+  }
+  #printedRecipe .printTips h2 {
+    color: var(--plum);
+    font-size: 14pt;
+    margin: 0;
+  }
+  #printedRecipe .printTips .flowers {
+    width: 42pt;
+    height: auto;
+    float: right;
+    margin: 0;
+  }
+  #printedRecipe .printTips p {
+    margin-bottom: 0;
+  }
+  .printNutrition {
+    margin: 14pt 0 0;
+    border-block: 1pt solid var(--oak-line);
+    padding: 8pt 0;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .printNutrition strong {
+    margin-right: 10pt;
+  }
+  .printNotes {
+    break-inside: avoid;
+    margin-top: 16pt;
+    position: relative;
+  }
+  #printedRecipe .printNotes h2 {
+    font-size: 15pt;
+    margin: 0;
+  }
+  .printNotes div {
+    height: 21pt;
+    border-bottom: 1pt dotted var(--oak-line);
+  }
+  #printedRecipe .printNotes .meadow {
+    position: absolute;
+    right: 0;
+    bottom: 1pt;
+    width: 114pt;
+    height: auto;
+    margin: 0;
+    background: white;
+  }
+}
+
+.themePicker {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--mist);
+  margin: 10px 0 18px;
+  max-width: 480px;
+}
+.themePicker button {
+  flex: 1 0 auto;
+  min-width: max-content;
+  padding: 6px 2px;
+  min-height: 40px;
+  font-size: clamp(12px, 3.6vw, 14px);
+  background: transparent;
+  border: 1px solid transparent;
+}
+.themePicker [aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--oak);
+  border-color: var(--honey);
+  box-shadow: 0 1px 4px #24170320;
+}
+.nightSky {
+  display: none;
+}

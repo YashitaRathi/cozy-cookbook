@@ -65,9 +65,15 @@ R[1].hidden = true
 if (shelfIds(MY_RECIPES).size) throw Error('Hidden recipes on shelf')
 R[1].hidden = false
 go(0)
+for (const [i, { field, label }] of quickFilters.entries()) {
+  if (!field) continue
+  quick(i)
+  if (filter[field] !== label) throw Error('Filter selection: ' + label)
+  quick(i)
+  if (activeFilters()) throw Error('Filter deselection: ' + label)
+}
 quick(3)
-if (filter.meal !== 'Starter' || !filterSummary().includes('Starter'))
-  throw Error('Meal filter')
+if (filter.meal !== 'Starter' || !filterSummary().includes('Starter')) throw Error('Meal filter')
 filter.time = '10'
 resetFilters()
 if (activeFilters() || filterSummary()) throw Error('Clear all filters')
@@ -112,11 +118,17 @@ detail('11')
 edit()
 if (!D.innerHTML.includes('Save draft') || !D.innerHTML.includes('openDrafts()'))
   throw Error('Draft actions missing')
-if (cats.slice(1).join('|') !== 'Starter|Main Course|Dessert|Bread|Snacks|Drinks|Quick Bites|Salad' ||
-    cookingMethods.join('|') !== 'Cooking|Baking|Steaming|Frying|Roasting|No cooking')
+if (
+  mealCategories.join('|') !==
+    'Starter|Main Course|Dessert|Bread|Snacks|Drinks|Quick Bites|Salad' ||
+  cookingMethods.join('|') !== 'Cooking|Baking|Steaming|Frying|Roasting|No cooking'
+)
   throw Error('Recipe categories')
-if (recipeMeal({meal: 'Desserts'}) !== 'Dessert' || recipeMethod({cold: true}) !== 'No cooking' ||
-    !categoryChoice('meal', cats.slice(1), 'Lunch').includes('Choose…'))
+if (
+  recipeMeal({ meal: 'Desserts' }) !== 'Dessert' ||
+  recipeMethod({ cold: true }) !== 'No cooking' ||
+  !categoryChoice('meal', mealCategories, 'Lunch').includes('Choose…')
+)
   throw Error('Legacy recipe labels')
 edit('11', true)
 historyView('11')
@@ -256,20 +268,36 @@ if (
 )
   throw Error('Optional ingredient controls')
 
-if (parseRecipeFile(recipeExample.replace('Method: No cooking', 'Method: Baking'), 'baked.txt').method !== 'Baking')
+if (
+  parseRecipeFile(recipeExample.replace('Method: No cooking', 'Method: Baking'), 'baked.txt')
+    .method !== 'Baking'
+)
   throw Error('Baking import')
 const imported = parseRecipeFile(recipeExample, 'sample.txt')
-if (imported.parts.length !== 3 || !imported.parts[2].optional ||
-    imported.instructions.length !== 2 || imported.cuisine !== 'Greek' ||
-    imported.time !== 5 || imported.serves !== 2 || imported.method !== 'No cooking' ||
-    imported.veg !== true || imported.meal !== 'Snacks' || imported.utensils.length !== 2)
+if (
+  imported.parts.length !== 3 ||
+  !imported.parts[2].optional ||
+  imported.instructions.length !== 2 ||
+  imported.cuisine !== 'Greek' ||
+  imported.time !== 5 ||
+  imported.serves !== 2 ||
+  imported.method !== 'No cooking' ||
+  imported.veg !== true ||
+  imported.meal !== 'Snacks' ||
+  imported.utensils.length !== 2
+)
   throw Error('Incomplete recipe import')
 const basic = parseRecipeFile(
   '## Ingredients\nFor the sauce:\n- 1.5 cups milk\n## Directions\n1. Heat the milk\nuntil warm.\n2. Serve.',
   'warm-milk.md',
 )
-if (basic.title !== 'warm milk' || basic.veg !== undefined || !basic.parts[0].section ||
-    basic.parts[1].text !== '1.5 cups milk' || basic.instructions[0].text !== 'Heat the milk until warm.')
+if (
+  basic.title !== 'warm milk' ||
+  basic.veg !== undefined ||
+  !basic.parts[0].section ||
+  basic.parts[1].text !== '1.5 cups milk' ||
+  basic.instructions[0].text !== 'Heat the milk until warm.'
+)
   throw Error('Markdown recipe import')
 let rejected = false
 try {

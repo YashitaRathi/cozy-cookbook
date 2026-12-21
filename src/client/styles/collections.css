@@ -1,0 +1,149 @@
+.deletePrompt {
+  width: min(440px, 94vw);
+  overflow-wrap: anywhere;
+  box-shadow: 0 12px 42px rgb(0 0 0 / 20%);
+}
+.deletePrompt .danger {
+  background: var(--meat);
+  color: var(--on-action);
+}
+.deletePrompt [role='alert']:empty {
+  display: none;
+}
+.filterSummary {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  color: var(--plum);
+  font-size: 15px;
+}
+.folderList {
+  max-height: 38vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.folderList label {
+  display: block;
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.folderConfirm,
+.panel button {
+  overflow-wrap: anywhere;
+}
+dialog button[hidden] {
+  display: none;
+}
+@media (max-width: 640px) {
+  main > .panel + .tools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 0;
+    margin-bottom: 14px;
+  }
+  main > .panel + .tools .mint {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+}
+.shelfBar,
+.shelfOptions,
+.folderActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.shelfOptions {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sage) transparent;
+}
+.shelfBar button {
+  flex: none;
+  white-space: nowrap;
+  max-width: none;
+  min-height: 44px;
+}
+.shelfBar > .shelfOptions + button {
+  margin-left: auto;
+}
+.folderActions {
+  margin-top: 20px;
+  justify-content: space-between;
+}
+.folderActions button {
+  flex: 1;
+  min-height: 48px;
+  justify-content: center;
+  padding: 10px 6px;
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .shelfBar,
+  .shelfOptions {
+    gap: 12px;
+  }
+  .shelfBar > button {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+  }
+  .shelfBar > button svg {
+    width: 21px;
+    height: 21px;
+  }
+  .shelfOptions button {
+    padding: 9px 11px;
+    gap: 6px;
+  }
+}
+@media (max-width: 480px) {
+  .folderActions {
+    gap: 12px;
+  }
+  .folderActions button {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .folderActions svg {
+    display: none;
+  }
+}
+.pairedActions {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  margin: 16px 0;
+}
+.pairedActions button {
+  margin: 0;
+  min-width: 0;
+  min-height: 46px;
+  justify-content: center;
+  gap: 7px;
+}
+@media (max-width: 480px) {
+  .pairedActions {
+    gap: 12px;
+  }
+  .pairedActions button {
+    font-size: 15px;
+    padding: 10px 12px;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 360px) {
+  .pairedActions button {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  .pairedActions svg {
+    display: none;
+  }
+}

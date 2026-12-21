@@ -1,0 +1,50 @@
+.plannedTotals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  clear: both;
+}
+.plannedTotals > div {
+  background: var(--mist);
+  border-radius: 12px;
+  padding: 12px 6px;
+  text-align: center;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.plannedTotals > div:first-child {
+  background: var(--lavender);
+  color: var(--plum);
+}
+.plannedTotals b {
+  display: block;
+  font-size: 17px;
+  margin-top: 4px;
+}
+.planHint,
+.plannedMeal small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.plannedMeal {
+  margin-top: 12px;
+}
+.plannedMeal b {
+  color: var(--plum);
+}
+.plannedMeal small {
+  display: block;
+  margin-top: 4px;
+}
+.dayTotal {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: 14px;
+  font-weight: 750;
+}
+@media (max-width: 560px) {
+  .plannedTotals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

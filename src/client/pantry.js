@@ -88,7 +88,10 @@ function pantry() {
           stock()
             .map((x) => x.name)
             .join(', '),
-        ) + '<label>Method' + sel('method', ['Any', ...cookingMethods]) + '</label>',
+        ) +
+          '<label>Method' +
+          sel('method', ['Any', ...cookingMethods]) +
+          '</label>',
         'Find recipes',
         'match',
         pantryLink(),
@@ -99,7 +102,9 @@ function pantry() {
 function match(d) {
   let items = stockedNames(d.items.split(','))
   $('#matches').innerHTML =
-    R.filter((r) => !r.hidden && (!d.method || d.method === 'Any' || recipeMethod(V(r)) === d.method))
+    R.filter(
+      (r) => !r.hidden && (!d.method || d.method === 'Any' || recipeMethod(V(r)) === d.method),
+    )
       .map((r) => {
         let a = requiredIngredients(V(r)),
           m = a.filter((x) => !items.has(ingredientKey(x)))

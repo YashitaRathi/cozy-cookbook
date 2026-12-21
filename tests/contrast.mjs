@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const css = readFileSync('src/client/styles.css', 'utf8')
+const css = ['base', 'themes']
+  .map((name) => readFileSync(`src/client/styles/${name}.css`, 'utf8'))
+  .join('\n')
+  .replaceAll("'", '"')
 function palette(selector) {
   const block = css.split(selector + ' {')[1].split('}')[0]
   return Object.fromEntries(

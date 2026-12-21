@@ -304,11 +304,6 @@ async function finishDish() {
       '</p>' +
       (S.offline
         ? '<p>Reconnect to sync and leave a review.</p>' + B('Done', 'D.close()')
-        : form(
-            starPicker() + T('text', 'Your review') + upload,
-            'Share review',
-            "d=>review(d,'" + r.id + "')",
-            B('Done', 'D.close()'),
-          )),
+        : reviewForm(r, B('Done', 'D.close()'))),
   )
 }

@@ -242,9 +242,9 @@ function parseRecipeFile(source, filename) {
       case 'meal':
       case 'category':
       case 'meal type':
-        draft.meal = cats
-          .slice(1)
-          .find((c) => c.toLowerCase().replace(/s$/, '') === value.toLowerCase().replace(/s$/, ''))
+        draft.meal = mealCategories.find(
+          (c) => c.toLowerCase().replace(/s$/, '') === value.toLowerCase().replace(/s$/, ''),
+        )
         break
       case 'food type':
       case 'diet':
@@ -253,7 +253,7 @@ function parseRecipeFile(source, filename) {
         break
       case 'method':
       case 'cooking method':
-        draft.method = cookingMethods.find(m => m.toLowerCase() === value.toLowerCase())
+        draft.method = cookingMethods.find((m) => m.toLowerCase() === value.toLowerCase())
         if (!draft.method) {
           if (!/^no[- ]?cook(ing)?$/i.test(value)) return false
           draft.method = 'No cooking'
@@ -308,7 +308,8 @@ function parseRecipeFile(source, filename) {
       if (!section && line.includes(' · ')) {
         for (const item of line.split(' · ')) {
           if (cuisineName(item)) draft.cuisine = cuisineName(item)
-          else if (cats.includes(item) || item === 'Desserts') draft.meal = recipeMeal({meal:item})
+          else if (mealCategories.includes(item) || item === 'Desserts')
+            draft.meal = recipeMeal({ meal: item })
           else if (cookingMethods.includes(item)) draft.method = item
           else metadata('food type', item)
         }

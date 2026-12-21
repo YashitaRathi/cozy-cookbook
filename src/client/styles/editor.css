@@ -1,0 +1,201 @@
+.recipeEditor .choices,
+.recipeEditor .times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.recipeEditor label {
+  min-width: 0;
+  font-size: 14px;
+}
+.recipeEditor .choices label,
+.recipeEditor .times label {
+  margin: 6px 0;
+}
+.recipeEditor select {
+  padding-left: 10px;
+  padding-right: 30px;
+  background-position: right 9px center;
+  background-size: 14px;
+}
+.recipeEditor textarea {
+  min-height: 0;
+  resize: vertical;
+}
+.recipeEditor h3 {
+  padding-top: 18px;
+  border-top: 2px dotted var(--line);
+  margin-bottom: 14px;
+}
+.recipeEditor input:disabled {
+  background: var(--mist);
+  color: var(--muted);
+  opacity: 1;
+}
+.times output {
+  grid-column: 1/-1;
+  font-size: 15px;
+  color: var(--forest);
+  font-weight: 700;
+}
+.recipeLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+#ingredientList > .section ~ .ingredient,
+dialog h4 ~ label:has(> .ingredientCheck),
+#scaledParts > h4 ~ label {
+  margin-inline-start: clamp(12px, 4vw, 18px);
+}
+.lineBody {
+  flex: 1;
+  min-width: 0;
+}
+.lineBody > input,
+.lineBody textarea {
+  margin: 0;
+  width: 100%;
+  padding: 12px 14px;
+  font-weight: 550;
+}
+.lineBody .optionalChoice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 0;
+  min-height: 40px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.optionalChoice input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+.stockTag.optionalTag {
+  color: var(--plum);
+  background: var(--lavender);
+}
+.section .lineBody input {
+  font-weight: 800;
+  background: var(--mist);
+}
+.stepIndex {
+  margin-top: 10px;
+  background: var(--forest);
+  color: var(--on-action);
+  min-width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+.lineMenu {
+  width: 36px;
+  padding: 0;
+  color: var(--plum);
+  font-size: 14px;
+}
+.lineActions,
+.addLines {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lineActions {
+  width: 100%;
+}
+.lineActions button,
+.addLines button {
+  font-size: 14px;
+  padding: 9px 11px;
+  gap: 4px;
+}
+main > .panel + .tools {
+  margin-top: 16px;
+}
+.step textarea {
+  field-sizing: content;
+  resize: none;
+  overflow-y: hidden;
+  line-height: 1.45;
+}
+.stepPhoto input[hidden],
+.stepPhoto small:empty {
+  display: none;
+}
+.stepPhoto small {
+  display: block;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.recipeText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tips {
+  background: var(--mist);
+  padding: 14px;
+  border-radius: var(--radius);
+}
+.instructions li::marker {
+  color: var(--plum);
+  font-weight: 800;
+}
+.instructions .cover {
+  margin-top: 10px;
+}
+dialog:has(.recipeEditor) form > .primary {
+  width: 100%;
+  margin-top: 12px;
+}
+@media (max-width: 570px) {
+  .recipeEditor .choices,
+  .recipeEditor .times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+  .choices label:first-child {
+    grid-column: 1/-1;
+  }
+  .times output {
+    grid-column: 2;
+    align-self: end;
+    text-align: center;
+    padding-bottom: 17px;
+  }
+  .times label {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .recipeEditor select {
+    padding-left: 8px;
+    padding-right: 24px;
+    background-position: right 6px center;
+  }
+  .recipeLine {
+    gap: 4px;
+  }
+  .lineMenu {
+    width: 30px;
+  }
+  .recipeEditor .cols label {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
+dialog .danger {
+  border-color: var(--meat);
+  color: var(--meat);
+}

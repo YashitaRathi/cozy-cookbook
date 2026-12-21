@@ -1,39 +1,61 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Cozy Cookbook</title>
-  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
-  <script>
-    // Resolve the palette before the opening screen paints.
-    const systemDark = matchMedia('(prefers-color-scheme: dark)')
-    function applyTheme(mode) {
-      const root = document.documentElement
-      root.dataset.preference = ['light', 'dark', 'meadow', 'candy'].includes(mode) ? mode : 'system'
-      root.dataset.theme = root.dataset.preference === 'system'
-        ? (systemDark.matches ? 'dark' : 'light')
-        : (mode === 'dark' ? 'dark' : 'light')
-      document.querySelectorAll('[data-theme-choice]').forEach(button => {
-        button.setAttribute('aria-pressed', button.dataset.themeChoice === root.dataset.preference)
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cozy Cookbook</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <script>
+      // Resolve the palette before the opening screen paints.
+      const systemDark = matchMedia('(prefers-color-scheme: dark)')
+      function applyTheme(mode) {
+        const root = document.documentElement
+        root.dataset.preference = ['light', 'dark', 'meadow', 'candy'].includes(mode)
+          ? mode
+          : 'system'
+        root.dataset.theme =
+          root.dataset.preference === 'system'
+            ? systemDark.matches
+              ? 'dark'
+              : 'light'
+            : mode === 'dark'
+              ? 'dark'
+              : 'light'
+        document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+          button.setAttribute(
+            'aria-pressed',
+            button.dataset.themeChoice === root.dataset.preference,
+          )
+        })
+      }
+      function chooseTheme(mode) {
+        applyTheme(mode)
+        try {
+          localStorage.setItem('portfolioTheme', mode)
+        } catch {}
+      }
+      try {
+        applyTheme(localStorage.getItem('portfolioTheme'))
+      } catch {
+        applyTheme('system')
+      }
+      systemDark.onchange = () => applyTheme(document.documentElement.dataset.preference)
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'portfolioTheme' || event.key === null) applyTheme(event.newValue)
       })
-    }
-    function chooseTheme(mode) {
-      applyTheme(mode)
-      try { localStorage.setItem('portfolioTheme', mode) } catch {}
-    }
-    try { applyTheme(localStorage.getItem('portfolioTheme')) } catch { applyTheme('system') }
-    systemDark.onchange = () => applyTheme(document.documentElement.dataset.preference)
-    window.addEventListener('storage', event => {
-      if (event.key === 'portfolioTheme' || event.key === null) applyTheme(event.newValue)
-    })
-  </script>
-  <style>/* STYLES */</style>
-</head>
-<body>
-  <header></header>
-  <main><div class="opening" role="status"><!-- LOGO -->Opening Cozy Cookbook…</div></main>
-  <dialog></dialog>
-  <script>/* CLIENT */</script>
-</body>
+    </script>
+    <style>
+      /* STYLES */
+    </style>
+  </head>
+  <body>
+    <header></header>
+    <main>
+      <div class="opening" role="status"><!-- LOGO -->Opening Cozy Cookbook…</div>
+    </main>
+    <dialog></dialog>
+    <script>
+      /* CLIENT */
+    </script>
+  </body>
 </html>

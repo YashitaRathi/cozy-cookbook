@@ -1,59 +1,4 @@
-let nav = ['Our Cookbook', 'Weekly Menu', 'Basket', 'My Recipe Shelf'],
-  cats = ['All recipes', 'Starter', 'Main Course', 'Dessert', 'Bread', 'Snacks', 'Drinks', 'Quick Bites', 'Salad']
-const cookingMethods = ['Cooking', 'Baking', 'Steaming', 'Frying', 'Roasting', 'No cooking']
-function recipeMeal(v) {
-  return v.meal === 'Desserts' ? 'Dessert' : v.meal
-}
-function recipeMethod(v) {
-  return v.method || (v.cold ? 'No cooking' : 'Cooking')
-}
-function categoryChoice(name, values, value) {
-  const select = sel(name, values, value).replace('<select', '<select required')
-  return values.includes(value) ? select : select.replace('>', '><option disabled selected value="">Choose…</option>')
-}
-// Keep the automatic shelf separate from user-named collections.
-const MY_RECIPES = Symbol('My Recipes')
-function shelfIds(folder) {
-  if (folder && folder !== MY_RECIPES) return new Set(P.collections[folder])
-  const ids = new Set(R.filter((r) => r.mine && !r.hidden).map((r) => r.id))
-  if (!folder) for (const list of Object.values(P.collections)) for (const id of list) ids.add(id)
-  return ids
-}
-function folderName(name) {
-  return name.trim().toLowerCase() === 'my recipes' ? name + ' (custom)' : name
-}
-function shelfFolders() {
-  const folders = [
-    [MY_RECIPES, 'My Recipes', shelfIds(MY_RECIPES).size],
-    ...Object.entries(P.collections).map(([name, ids]) => [name, folderName(name), ids.length]),
-  ]
-  const options = folders
-    .map(([key, label, count], i) => {
-      const action =
-        collection === key
-          ? "collection=''"
-          : i === 0
-            ? 'collection=MY_RECIPES'
-            : 'collection=Object.keys(P.collections)[' + (i - 1) + ']'
-      return B(
-        label + ' (' + count + ')',
-        action + ';render()',
-        'folder',
-        collection === key ? 'mint' : '',
-      ).replace('<button', '<button aria-pressed="' + (collection === key) + '"')
-    })
-    .join('')
-  const action = (label, fn, icon) =>
-    B(label, fn, icon).replace('<button', '<button title="' + label + '"')
-  return panel(
-    '<div class="shelfBar"><div class="shelfOptions">' +
-      options +
-      '</div>' +
-      action('New collection', 'newCollection()', 'plus') +
-      (customFolder() ? action('Edit collection', 'editCollection()', 'pencil') : '') +
-      '</div>',
-  )
-}
+const nav = ['Our Cookbook', 'Weekly Menu', 'Basket', 'My Recipe Shelf']
 window.onpopstate = () => {
   if (cooking) stopCooking()
   if (S?.offline) return offlineShelf()
@@ -126,21 +71,7 @@ function render() {
     B('Filters', 'filters()', 'sliders-horizontal') +
     B('What can I cook?', 'pantry()', 'chef-hat', 'mint') +
     '</div><div class=chips>' +
-    ['All recipes', 'Veg', 'Non-veg', ...cats.slice(1)]
-      .map((x, i) =>
-        B(
-          x,
-          'quick(' + i + ')',
-          '',
-          (i === 0 && !activeFilters()) ||
-            (i === 1 && filter.diet === 'Veg') ||
-            (i === 2 && filter.diet === 'Non-veg') ||
-            (i > 2 && filter.meal === cats[i - 2])
-            ? 'active'
-            : '',
-        ),
-      )
-      .join('') +
+    filterChips() +
     '</div>' +
     filterSummary() +
     '<div class=grid></div>'
@@ -247,67 +178,4 @@ function cards() {
         ? '<h2>No matching recipes</h2><p>Try a different search or clear your filters.</p>'
         : '<h2>No recipes here yet.</h2>') +
       '</section>'
-}
-function favorite(id, k = 'Favorites') {
-  let a = P.collections[k],
-    i = a.indexOf(id)
-  if (i < 0) a.push(id)
-  else a.splice(i, 1)
-  save(i < 0 ? 'Saved to ' + k : 'Removed from ' + k)
-}
-function activeFilters() {
-  return Object.values(filter).some(Boolean)
-}
-function filterSummary() {
-  if (!activeFilters()) return ''
-  const f = filter
-  const labels = [
-    f.meal,
-    f.cuisine,
-    f.diet,
-    f.method,
-    f.time && 'Up to ' + f.time + ' min',
-    f.kcal && 'Up to ' + f.kcal + ' kcal',
-    f.mine && 'My recipes only',
-  ]
-  return (
-    '<div class="row wrap filterSummary"><strong>' +
-    E(labels.filter(Boolean).join(' · ')) +
-    '</strong>' +
-    B('Clear filters', 'resetFilters()', 'x', 'plain') +
-    '</div>'
-  )
-}
-function resetFilters() {
-  filter = {}
-  D.close()
-  render()
-}
-function cuisines() {
-  const used = new Set(R.filter((r) => !r.hidden).map((r) => cuisineName(V(r).cuisine)))
-  return popularCuisines.filter((name) => used.has(name))
-}
-function filters() {
-  const choice = (name, label, values) =>
-    '<label>' +
-    label +
-    sel(name, ['', ...values], filter[name]).replace('></option>', ' value="">Any</option>') +
-    '</label>'
-  pop(
-    '<h2>Filters</h2>' +
-      form(
-        choice('meal', 'Meal', cats.slice(1)) +
-          choice('cuisine', 'Cuisine', cuisines()) +
-          choice('diet', 'Food type', ['Veg', 'Non-veg']) +
-          choice('method', 'Method', cookingMethods) +
-          F('time', 'Maximum minutes', filter.time, 'number').replace('required', '') +
-          F('kcal', 'Maximum kcal', filter.kcal, 'number').replace('required', '') +
-          '<label><input type=checkbox name=mine ' +
-          (filter.mine ? 'checked' : '') +
-          '> My recipes only</label>',
-        'Apply filters',
-        'd=>{filter=d;D.close();render()}',
-        B('Clear filters', 'resetFilters()', '', 'plain'),
-      ),
-  )
 }

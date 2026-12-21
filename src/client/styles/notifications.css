@@ -1,0 +1,168 @@
+.postBell {
+  position: relative;
+}
+.postBell span {
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: var(--plum);
+  color: var(--surface);
+  border: 2px solid var(--surface);
+  border-radius: 20px;
+  min-width: 21px;
+  padding: 0 4px;
+  font: 800 12px/17px var(--body);
+}
+.postList {
+  clear: both;
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+.postRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: left;
+  background: var(--field);
+}
+.postRow:hover {
+  border-color: var(--edge);
+}
+.postIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--mist);
+  color: var(--forest);
+}
+.postIcon.reviewed,
+.postIcon.updated {
+  background: var(--lavender);
+  color: var(--plum);
+}
+.postIcon svg {
+  width: 23px;
+  height: 23px;
+}
+.postText {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.postText strong {
+  font: 800 17px/1.32 var(--body);
+  color: var(--title);
+}
+.postText small {
+  font-size: 13px;
+}
+.clearPosts {
+  margin-left: auto;
+  gap: 7px;
+  color: var(--plum);
+}
+.emptyPost {
+  text-align: center;
+  padding: 26px 0 8px;
+}
+@media (max-width: 480px) {
+  .postRow {
+    padding: 13px 10px;
+    gap: 9px;
+  }
+  .postIcon {
+    width: 34px;
+    height: 34px;
+    align-self: start;
+  }
+  .postIcon svg {
+    width: 20px;
+    height: 20px;
+  }
+  .postText {
+    font-size: 14px;
+  }
+  .postText strong {
+    font-size: 16px;
+  }
+}
+.grid article,
+.grid .body {
+  display: flex;
+  flex-direction: column;
+}
+.grid .body,
+.grid .body h3 {
+  flex: 1;
+}
+.grid .cover {
+  flex: none;
+  position: relative;
+}
+.grid .cover img {
+  position: absolute;
+  inset: 0;
+}
+.grid .foot {
+  margin-top: auto;
+}
+.photoPreview {
+  display: block;
+  width: 128px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+.photoPreview[hidden] {
+  display: none;
+}
+.postRow.unread {
+  background: var(--post-unread);
+  border-color: var(--lavender-edge);
+}
+.postRow.read .postText strong {
+  font-weight: 650;
+}
+.postStatus {
+  display: flex;
+  align-items: center;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+.postStatus span {
+  font-weight: 750;
+}
+.unread .postStatus span,
+.markAll {
+  color: var(--plum);
+}
+.unread .postStatus span:before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--purple);
+  margin-right: 6px;
+}
+.markAll {
+  clear: both;
+  margin: 6px 0 0 auto;
+  font-size: 15px;
+}
+.markAll + .postList {
+  margin-top: 6px;
+}

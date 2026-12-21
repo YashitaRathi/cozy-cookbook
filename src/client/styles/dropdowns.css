@@ -1,0 +1,67 @@
+/* Use the same surfaces and selection colors as the Cuisine list. */
+:is(dialog, .stockForm) select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+@supports (appearance: base-select) {
+  :is(dialog, .stockForm) select,
+  :is(dialog, .stockForm) select::picker(select) {
+    appearance: base-select;
+  }
+  :is(dialog, .stockForm) label select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: start;
+    cursor: pointer;
+  }
+  :is(dialog, .stockForm) .recipeEditor select,
+  :is(dialog, .stockForm) select {
+    padding-right: 12px;
+    background-image: none;
+  }
+  :is(dialog, .stockForm) select::picker-icon {
+    content: '⌄';
+    color: var(--ink);
+    font-size: 22px;
+    line-height: 1;
+    padding-bottom: 8px;
+  }
+  :is(dialog, .stockForm) select::picker(select) {
+    margin-block: 4px;
+    max-height: min(220px, 32dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--forest) var(--mist);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 6px 16px #0002;
+  }
+  :is(dialog, .stockForm) select option {
+    min-height: 44px;
+    padding: 10px 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  :is(dialog, .stockForm) select option:disabled {
+    display: none;
+  }
+  :is(dialog, .stockForm) select option::checkmark {
+    display: none;
+  }
+  :is(dialog, .stockForm) select option:checked {
+    background: var(--oak-light);
+    color: var(--oak);
+    font-weight: 800;
+  }
+  :is(dialog, .stockForm) select option:not(:checked):is(:hover, :focus-visible) {
+    background: var(--mist);
+    color: var(--ink);
+  }
+  :is(dialog, .stockForm) select option:focus-visible {
+    outline: 2px solid var(--forest);
+    outline-offset: -3px;
+  }
+}

@@ -58,12 +58,6 @@ const $ = (s) => document.querySelector(s),
     '>' +
     E(v) +
     '</textarea></label>',
-  sel = (k, opts, v) =>
-    '<select name="' +
-    k +
-    '">' +
-    opts.map((o) => '<option ' + (o === v ? 'selected' : '') + '>' + E(o) + '</option>').join('') +
-    '</select>',
   form = (body, label, fn, secondary = '') =>
     '<form onsubmit="event.preventDefault();(' +
     E(fn) +
@@ -71,6 +65,18 @@ const $ = (s) => document.querySelector(s),
     body +
     formActions(label, secondary) +
     '</form>'
+function sel(name, values, current, { required = false, any = false } = {}) {
+  const options = values.map(
+    (value) => `<option${value === current ? ' selected' : ''}>${E(value)}</option>`,
+  )
+  if (required && !values.includes(current)) {
+    options.unshift('<option disabled selected value="">Choose…</option>')
+  } else if (any) {
+    options.unshift('<option value="">Any</option>')
+  }
+  return `<select name="${E(name)}"${required ? ' required' : ''}>${options.join('')}</select>`
+}
+
 function formActions(label, secondary) {
   const submit = '<button class=primary>' + label + '</button>'
   return secondary ? '<div class="pairedActions">' + submit + secondary + '</div>' : submit

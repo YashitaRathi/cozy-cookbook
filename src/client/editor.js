@@ -151,8 +151,8 @@ function edit(id = '', fork = false, draft = null, saved = null) {
   </div>
   ${upload}
   <div class="choices">
-  ${choice('Meal', categoryChoice('meal', cats.slice(1), recipeMeal(v)))}
-  ${choice('Food type', categoryChoice('veg', ['Veg', 'Non-veg'], v.veg === false ? 'Non-veg' : v.veg || (!draft && !saved) ? 'Veg' : ''))}
+  ${choice('Meal', categoryChoice('meal', mealCategories, recipeMeal(v)))}
+  ${choice('Food type', categoryChoice('veg', foodTypes, v.veg === false ? 'Non-veg' : v.veg || (!draft && !saved) ? 'Veg' : ''))}
   ${choice('Method', categoryChoice('method', cookingMethods, id && !saved ? recipeMethod(v) : v.method))}
   </div>
   <div class="times" oninput="updateTimes(this.closest('form'))">
@@ -183,9 +183,15 @@ function edit(id = '', fork = false, draft = null, saved = null) {
       (fork ? 'Add my own twist' : id ? 'Edit recipe' : 'Write a recipe') +
       '</h2>' +
       '<div class="draftInfo"><small role="status">Drafts save on this device only.</small>' +
-      B('Drafts', 'openDrafts()', 'pencil', 'plain') + '</div>' +
+      B('Drafts', 'openDrafts()', 'pencil', 'plain') +
+      '</div>' +
       (!id ? importPanel(draft || (v.source ? v : null)) : '') +
-      form(content, 'Save recipe', "(d,f)=>submitRecipe(d,f,'" + id + "'," + fork + ')', B('Save draft','keepDraft(this.form)')),
+      form(
+        content,
+        'Save recipe',
+        "(d,f)=>submitRecipe(d,f,'" + id + "'," + fork + ')',
+        B('Save draft', 'keepDraft(this.form)'),
+      ),
   )
   if (S.uid) bindDraft(id, fork, saved, draft)
   if (manualStepSize) fitSteps()

@@ -2,13 +2,15 @@ function kitchenStories(r) {
   if (page === 1 && !r.reviews.length) return ''
   const stories = '<h3>Kitchen stories</h3><div class="reviews">' + reviewList(r) + '</div>'
   if (page === 1) return stories
-  return (
-    stories +
-    form(
-      starPicker() + T('text', 'Your review') + upload,
-      'Share review',
-      "d=>review(d,'" + r.id + "')",
-    )
+  return stories + reviewForm(r)
+}
+
+function reviewForm(r, secondary = '') {
+  return form(
+    starPicker() + T('text', 'Your review') + upload,
+    'Share review',
+    "d=>review(d,'" + r.id + "')",
+    secondary,
   )
 }
 const starIcon =

@@ -1,3 +1,55 @@
+// Keep the automatic shelf separate from user-named collections.
+const MY_RECIPES = Symbol('My Recipes')
+function shelfIds(folder) {
+  if (folder && folder !== MY_RECIPES) return new Set(P.collections[folder])
+  const ids = new Set(R.filter((r) => r.mine && !r.hidden).map((r) => r.id))
+  if (!folder) for (const list of Object.values(P.collections)) for (const id of list) ids.add(id)
+  return ids
+}
+function folderName(name) {
+  return name.trim().toLowerCase() === 'my recipes' ? name + ' (custom)' : name
+}
+function shelfFolders() {
+  const folders = [
+    [MY_RECIPES, 'My Recipes', shelfIds(MY_RECIPES).size],
+    ...Object.entries(P.collections).map(([name, ids]) => [name, folderName(name), ids.length]),
+  ]
+  const options = folders
+    .map(([key, label, count], i) => {
+      const action =
+        collection === key
+          ? "collection=''"
+          : i === 0
+            ? 'collection=MY_RECIPES'
+            : 'collection=Object.keys(P.collections)[' + (i - 1) + ']'
+      return B(
+        label + ' (' + count + ')',
+        action + ';render()',
+        'folder',
+        collection === key ? 'mint' : '',
+      ).replace('<button', '<button aria-pressed="' + (collection === key) + '"')
+    })
+    .join('')
+  const action = (label, fn, icon) =>
+    B(label, fn, icon).replace('<button', '<button title="' + label + '"')
+  return panel(
+    '<div class="shelfBar"><div class="shelfOptions">' +
+      options +
+      '</div>' +
+      action('New collection', 'newCollection()', 'plus') +
+      (customFolder() ? action('Edit collection', 'editCollection()', 'pencil') : '') +
+      '</div>',
+  )
+}
+
+function favorite(id, k = 'Favorites') {
+  let a = P.collections[k],
+    i = a.indexOf(id)
+  if (i < 0) a.push(id)
+  else a.splice(i, 1)
+  save(i < 0 ? 'Saved to ' + k : 'Removed from ' + k)
+}
+
 function collect(id) {
   pop(
     '<h2>My Recipe Shelf</h2>' +

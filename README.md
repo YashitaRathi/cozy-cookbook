@@ -59,15 +59,15 @@ Existing username accounts can use **Already have a username? Link your email** 
 
 | Path | Purpose |
 | --- | --- |
-| `src/client/` | Browser features, HTML shell and styles. The build loads feature files in the order in `features.json`. |
-| `src/server/worker.js` | Authentication, permissions and cookbook API |
+| `src/client/` | Browser features, HTML shell and styles. The build follows `features.json` for scripts and `styles.css` for stylesheet order. |
+| `src/server/` | Account helpers, chef rankings and the cookbook API |
 | `src/shared/groceries.js` | Ingredient matching and quantity handling shared by browser and server |
 | `assets/` | Artwork, icons and locally served fonts |
 | `server.js` | Node HTTP server and persistent file storage |
 | `build.js` | Assembles the browser and server files in `dist/` |
 | `tests/` | Account, migration and interface tests with isolated fixtures |
 
-Run `npm test` before pushing. It builds the app, exercises the API in memory, checks the browser code and tests an account migration in a temporary directory. Keep generated files in `dist/` out of Git.
+Use `npm run format` to format source and tests. Run `npm run format:check` and `npm test` before pushing. It builds the app, exercises the API in memory, checks the browser code and tests an account migration in a temporary directory. Keep generated files in `dist/` out of Git.
 
 ## Deploy with Coolify
 

@@ -1,0 +1,88 @@
+.cuisineField {
+  position: relative;
+  min-width: 0;
+  margin: 12px 0;
+}
+.cuisineField label {
+  margin: 0 0 4px;
+}
+.cuisineField input {
+  width: 100%;
+  padding-right: 42px;
+}
+.cuisineControl {
+  position: relative;
+}
+#cuisineError {
+  color: var(--meat);
+}
+.cuisineField button {
+  position: absolute;
+  right: 1px;
+  bottom: 2px;
+  width: 42px;
+  height: 46px;
+  font-size: 22px;
+  padding: 0 0 8px;
+}
+.cuisinePopup {
+  position: absolute;
+  z-index: 3;
+  width: 100%;
+  top: calc(100% + 4px);
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 6px 16px #0002;
+}
+#cuisineChoices {
+  max-height: min(220px, 32dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-right: 26px;
+}
+#cuisineChoices::-webkit-scrollbar {
+  display: none;
+}
+.cuisineTrack {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 26px;
+  background: var(--mist);
+  touch-action: none;
+  cursor: pointer;
+}
+.cuisineTrack span {
+  position: absolute;
+  inset-inline: 6px;
+  border-radius: 8px;
+  background: var(--forest);
+  cursor: grab;
+}
+.cuisineTrack:active span {
+  cursor: grabbing;
+}
+#cuisineChoices [role='option'] {
+  padding: 10px 14px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#cuisineChoices [role='option']:hover {
+  background: var(--mist);
+}
+#cuisineChoices [aria-selected='true'] {
+  background: var(--oak-light);
+  color: var(--oak);
+  font-weight: 800;
+}
+@media (max-width: 480px) {
+  .cuisineField {
+    margin: 6px 0;
+  }
+  .recipeEditor .dishSettings .cuisineField label {
+    margin: 0 0 4px;
+  }
+}

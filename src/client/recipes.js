@@ -1,3 +1,25 @@
+const mealCategories = [
+  'Starter',
+  'Main Course',
+  'Dessert',
+  'Bread',
+  'Snacks',
+  'Drinks',
+  'Quick Bites',
+  'Salad',
+]
+const foodTypes = ['Veg', 'Non-veg']
+const cookingMethods = ['Cooking', 'Baking', 'Steaming', 'Frying', 'Roasting', 'No cooking']
+function recipeMeal(v) {
+  return v.meal === 'Desserts' ? 'Dessert' : v.meal
+}
+function recipeMethod(v) {
+  return v.method || (v.cold ? 'No cooking' : 'Cooking')
+}
+function categoryChoice(name, values, value) {
+  return sel(name, values, value, { required: true })
+}
+
 function recipeIntro(v) {
   return (
     (v.description ? '<p class="recipeText">' + E(v.description) + '</p>' : '') +

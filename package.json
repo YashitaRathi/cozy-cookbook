@@ -9,13 +9,16 @@
     "build": "node build.js",
     "dev": "node build.js && node server.js",
     "start": "node server.js",
-    "test": "node build.js && node tests/login.mjs && node tests/screens.cjs && node tests/contrast.mjs && node tests/migration.mjs"
+    "test": "node build.js && node tests/login.mjs && node tests/screens.cjs && node tests/contrast.mjs && node tests/migration.mjs",
+    "format": "prettier --write build.js server.js src tests",
+    "format:check": "prettier --check build.js server.js src tests"
   },
   "dependencies": {
     "nodemailer": "10.6.8"
   },
   "devDependencies": {
     "fflate": "0.8.4",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "prettier": "3.10.3"
   }
 }

@@ -1,16 +1,18 @@
 const day = (d = new Date()) =>
-    [
-      d.getFullYear(),
-      String(d.getMonth() + 1).padStart(2, '0'),
-      String(d.getDate()).padStart(2, '0'),
-    ].join('-')
+  [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, '0'),
+    String(d.getDate()).padStart(2, '0'),
+  ].join('-')
 function schedule(id, date = day()) {
   if (!R.some((x) => !x.hidden)) return toast('Write your first recipe before planning a meal.')
   pop(
     '<h2>Plan meal</h2>' +
       form(
         F('date', 'Date', date, 'date') +
-          '<label>Meal' + categoryChoice('meal', cats.slice(1), id ? recipeMeal(V(find(id))) : '') + '</label>' +
+          '<label>Meal' +
+          categoryChoice('meal', mealCategories, id ? recipeMeal(V(find(id))) : '') +
+          '</label>' +
           '<label>Recipe<select name=id>' +
           R.filter((x) => !x.hidden)
             .map(
