@@ -45,6 +45,7 @@ function checkContrast(selector) {
   }
 }
 
+checkContrast(':root')
 checkContrast(':root[data-theme="dark"]')
 checkContrast(':root[data-preference="meadow"]')
 checkContrast(':root[data-preference="candy"]')
