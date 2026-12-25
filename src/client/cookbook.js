@@ -88,7 +88,7 @@ function cover(v) {
     '<div class=cover>' +
     ((S.offline && /^data:image\/(webp|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(v.photo)) ||
     String(v.photo).match(/^\/(p|media)\/[a-z0-9-]+$/)
-      ? '<img loading=lazy src="' + v.photo + '" alt="">'
+      ? `<img loading="lazy" src="${v.photo}" alt="" onerror="this.outerHTML=I('chef-hat')">`
       : I('chef-hat')) +
     '</div>'
   )

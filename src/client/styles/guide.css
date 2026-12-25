@@ -139,7 +139,7 @@ dialog.welcomeGuide {
   }
   main > .between:has(+ .tools) .primary,
   .tools .mint {
-    height: 50px;
+    height: var(--control-height);
     gap: 8px;
   }
   .tools .search input {
@@ -156,24 +156,21 @@ dialog.welcomeGuide {
     scroll-snap-align: start;
   }
   .grid {
-    gap: 24px;
+    gap: var(--section-gap);
   }
   .grid .body,
   .basketPage .panel,
   .panel:has(.planDay),
   .stockForm.panel {
-    padding: clamp(16px, 5vw, 22px);
+    padding: clamp(16px, 5vw, 20px);
   }
   .grid .body h3 {
-    font-size: clamp(22px, 6.2vw, 28px);
+    font-size: clamp(20px, 5.6vw, 24px);
     line-height: 1.25;
   }
-  .grid .meta {
-    margin-block: 16px 20px;
-  }
   .grid .foot {
-    padding-top: 16px;
-    gap: 12px;
+    padding-top: var(--gap);
+    gap: var(--gap);
     flex-wrap: wrap;
   }
   .basketPage,
@@ -308,6 +305,11 @@ dialog.welcomeGuide {
   }
   .weekTools button:nth-child(n + 4) svg {
     display: none;
+  }
+  .grid .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
   .grid .meta {
     column-gap: 8px;

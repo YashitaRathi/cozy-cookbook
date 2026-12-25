@@ -32,8 +32,8 @@
   [data-theme='dark'] body {
     background-color: var(--paper);
     background-image:
-      linear-gradient(90deg, #9cb79709 50%, transparent 50%),
-      linear-gradient(#9cb79709 50%, transparent 50%);
+      linear-gradient(90deg, #9cb79706 50%, transparent 50%),
+      linear-gradient(#9cb79706 50%, transparent 50%);
   }
   :where([data-theme='dark']) :is(input, select, textarea) {
     background-color: var(--field);
@@ -180,8 +180,8 @@
   [data-preference='meadow'] body {
     background-color: var(--paper);
     background-image:
-      linear-gradient(90deg, #b46a5510 50%, transparent 50%),
-      linear-gradient(#b46a5510 50%, transparent 50%);
+      linear-gradient(90deg, #b46a5508 50%, transparent 50%),
+      linear-gradient(#b46a5508 50%, transparent 50%);
   }
   [data-preference='meadow'] .primary {
     background: var(--sage);

@@ -36,6 +36,12 @@ The browser uses vanilla JavaScript, CSS and SVG. A Node.js server serves the ap
 
 Each installation starts empty. Anyone can register, and every signed-in member can see shared recipes. Only the owner can edit or delete a recipe. Test fixtures stay out of the live cookbook.
 
+## Try nine sample recipes locally
+
+With Node.js 22 or newer, run `npm ci` and then `npm run demo`. Open http://127.0.0.1:4175 in a private browser window and sign in with the temporary email and password printed in the terminal. A separate window keeps the session cookie apart from other local cookbooks on the same host.
+
+The demo runs the usual app against a fresh temporary directory with email delivery disabled. Stop it with Ctrl+C to discard the demo data. The launcher refuses to run in production. Docker excludes the entire demo directory, including the [sample photos](demo/photos).
+
 ## Local development
 
 Use Node.js 22 or later with npm. Install dependencies with `npm ci`. Without Gmail credentials the local development server prints codes in its terminal. Production never prints codes.

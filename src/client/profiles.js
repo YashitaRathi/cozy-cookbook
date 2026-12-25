@@ -1,7 +1,8 @@
 function portrait(person) {
+  const initial = E(person.name[0].toUpperCase())
   return person.avatar
-    ? '<img loading="lazy" alt="" src="' + E(person.avatar) + '">'
-    : E(person.name[0].toUpperCase())
+    ? `<img loading="lazy" alt="" src="${E(person.avatar)}" data-initial="${initial}" onerror="this.replaceWith(this.dataset.initial)">`
+    : initial
 }
 function chefPage() {
   const cards = S.chefs
@@ -60,8 +61,13 @@ function profilePreview(input) {
   if (!file) return
   const img = new Image(),
     url = URL.createObjectURL(file)
+  const initial = S.name[0].toUpperCase()
   img.alt = ''
-  img.onload = img.onerror = () => URL.revokeObjectURL(url)
+  img.onload = () => URL.revokeObjectURL(url)
+  img.onerror = () => {
+    URL.revokeObjectURL(url)
+    img.replaceWith(initial)
+  }
   img.src = url
   f.querySelector('.chefPortrait').replaceChildren(img)
   f.querySelector('[data-clear]').hidden = false

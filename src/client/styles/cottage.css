@@ -57,7 +57,7 @@ article,
   overflow-wrap: anywhere;
 }
 .dishTools {
-  margin: 18px 0;
+  margin: 16px 0;
 }
 .dishTools button {
   flex: 1 1 auto;
@@ -65,7 +65,7 @@ article,
 .dishActions,
 .cookParts {
   border-block: 1px solid var(--oak-line);
-  padding: 14px 0;
+  padding: var(--gap) 0;
 }
 .dishActions summary,
 .cookParts summary {
