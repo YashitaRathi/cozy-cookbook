@@ -27,7 +27,7 @@ function chefPage() {
 }
 function profile() {
   pop(
-    `<h2>My profile</h2><p>Email <strong>${E(S.email || 'Sign out to link your email')}</strong></p>
+    `<h2>My profile</h2>${demoMode ? '<p>Sample profile · Changes last for this demo only.</p>' : `<p>Email <strong>${E(S.email || 'Sign out to link your email')}</strong></p>`}
  ${B('Getting started', 'openGuide()', 'book-open', 'mint guideLink')}
  <strong>Appearance</strong>${themePicker()}
  <form class="profileForm" onsubmit="event.preventDefault();saveProfile(this)">
@@ -45,7 +45,7 @@ function profile() {
       row(
         B('Nutrition', 'go(4)', 'chart-pie') +
           B('My Recipes', 'go(3,MY_RECIPES)', 'book-open') +
-          B('Sign out', 'signOut()'),
+          (demoMode ? B('Exit demo', 'exitDemo()') : B('Sign out', 'signOut()')),
       ),
   )
 }

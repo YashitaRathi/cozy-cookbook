@@ -30,18 +30,27 @@
       }
       function chooseTheme(mode) {
         applyTheme(mode)
+        if (document.documentElement.hasAttribute('data-demo')) return
         try {
           localStorage.setItem('portfolioTheme', mode)
         } catch {}
       }
       try {
-        applyTheme(localStorage.getItem('portfolioTheme'))
+        applyTheme(
+          document.documentElement.hasAttribute('data-demo')
+            ? 'system'
+            : localStorage.getItem('portfolioTheme'),
+        )
       } catch {
         applyTheme('system')
       }
       systemDark.onchange = () => applyTheme(document.documentElement.dataset.preference)
       window.addEventListener('storage', (event) => {
-        if (event.key === 'portfolioTheme' || event.key === null) applyTheme(event.newValue)
+        if (
+          !document.documentElement.hasAttribute('data-demo') &&
+          (event.key === 'portfolioTheme' || event.key === null)
+        )
+          applyTheme(event.newValue)
       })
     </script>
     <style>

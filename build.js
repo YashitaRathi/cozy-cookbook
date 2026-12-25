@@ -1,3 +1,4 @@
+import dishes from './demo/recipes.js'
 import { createHash } from 'node:crypto'
 import { copyFileSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 const read = (path) => readFileSync(path, 'utf8')
@@ -26,13 +27,28 @@ for (const font of ['nunito', 'playfair-display']) {
     readFileSync('assets/fonts/' + font + '.woff2').toString('base64'),
   )
 }
-const html = read('src/client/index.html')
+const template = read('src/client/index.html')
   .replace('<!-- LOGO -->', () => icons.kitten)
   .replace('/* STYLES */', () => css)
-  .replace(
-    '/* CLIENT */',
-    () => 'const icons=' + JSON.stringify(icons) + ';\n' + client + '\n;startLogin()',
-  )
+const shell = (scripts) =>
+  template.replace('/* CLIENT */', () => 'const icons=' + JSON.stringify(icons) + ';\n' + scripts)
+const html = shell(client + '\n;startLogin()')
+// Build a separate, self-contained guest page. No account transport or offline cache code.
+const samples = dishes.map(({ image, ...dish }) => ({
+  ...dish,
+  photo:
+    'data:image/jpeg;base64,' + readFileSync('demo/photos/' + image + '.jpg').toString('base64'),
+}))
+const guest = [
+  shared,
+  ...features
+    .filter((name) => !['login', 'offline'].includes(name))
+    .map((name) => read('src/client/' + name + '.js')),
+  'const demoRecipes=' + JSON.stringify(samples).replaceAll('<', '\\u003c'),
+  read('src/server/chefs.js').replace('export function popularChefs', 'function popularChefs'),
+  read('src/client/demo.js'),
+  'startDemo()',
+].join('\n;\n')
 // Refresh the offline shell whenever the bundled UI changes.
 const revision = createHash('sha256').update(html).digest('hex').slice(0, 16)
 const worker = '// UI ' + revision + '\n' + read('src/client/sw.js')
@@ -50,6 +66,15 @@ for (const [target, source] of Object.entries({
   writeFileSync('dist/' + target, '/*' + license + '*/\n' + read('node_modules/' + source))
 }
 writeFileSync('dist/client.js', client)
+writeFileSync(
+  'dist/demo.html',
+  shell(guest)
+    .replace('<html lang="en">', '<html lang="en" data-demo>')
+    .replace(
+      '/favicon.svg',
+      'data:image/svg+xml;base64,' + Buffer.from(favicon).toString('base64'),
+    ),
+)
 writeFileSync(
   'dist/server/index.js',
   [

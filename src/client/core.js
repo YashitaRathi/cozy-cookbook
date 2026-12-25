@@ -1,3 +1,4 @@
+const demoMode = document.documentElement.dataset.demo !== undefined
 let S,
   P,
   R,
@@ -136,16 +137,6 @@ function toast(x) {
   t.textContent = x
   ;(cooking?.box || (D.open ? D : document.body)).append(t)
   setTimeout(() => t.remove(), 2600)
-}
-async function request(action, data, id) {
-  let s = await fetch('/api', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, data, id }),
-  })
-    .then((x) => x.json())
-    .catch(() => ({ error: 'Connection failed. Try again.' }))
-  return s
 }
 async function api(action, data, id) {
   let s = await request(action, data, id)

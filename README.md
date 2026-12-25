@@ -42,11 +42,19 @@ The browser uses vanilla JavaScript, CSS and SVG. A Node.js server serves the ap
 
 Each installation starts empty. Anyone can register, and every signed-in member can see shared recipes. Only the owner can edit or delete a recipe. Test fixtures stay out of the live cookbook.
 
-## Try nine sample recipes locally
+## Explore the demo
+
+Choose **Explore Demo** on the sign-in screen or share the site's `/demo` URL. No account is needed. Try cooking the pesto farfalle, shopping for the current week or checking off blueberries in the basket and finding them in the pantry.
+
+The public page bundles nine [sample photos](demo/photos), fictional cooks, illustrative nutrition values, seven planned meals, a pantry, a shopping basket and collections. Sample edits, drafts, uploads and cooking progress stay in memory for this visit. Refresh or use **Reset** to start over. Offline storage and account recipe links are unavailable in the demo.
+
+The static page excludes the login client and account API transport. It does not read the cookbook or set cookies. Its content security policy blocks network connections from the demo client. The normal sign-in flow and API permissions are unchanged. The existing Docker build includes this page without any additional environment variables.
+
+## Local testing with a temporary account
 
 With Node.js 22 or newer, run `npm ci` and then `npm run demo`. Open http://127.0.0.1:4175 in a private browser window and sign in with the temporary email and password printed in the terminal. A separate window keeps the session cookie apart from other local cookbooks on the same host.
 
-The demo runs the usual app against a fresh temporary directory with email delivery disabled. Stop it with Ctrl+C to discard the demo data. The launcher refuses to run in production. Docker excludes the entire demo directory, including the [sample photos](demo/photos).
+The demo runs the usual app against a fresh temporary directory with email delivery disabled. Stop it with Ctrl+C to discard the demo data. The launcher refuses to run in production. Docker excludes the local account launcher. The build uses only sample recipe data and photos for the public demo.
 
 ## Local development
 

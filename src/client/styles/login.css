@@ -198,3 +198,63 @@ main:has(.welcome) {
   display: block;
   text-align: left;
 }
+
+.demoInvite {
+  margin: 0 auto 16px;
+}
+.demoLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  font-weight: 800;
+  font-size: 18px;
+  text-decoration: none;
+  background: var(--lavender);
+  border: 1px solid var(--lavender-edge);
+  border-radius: var(--radius);
+  color: var(--plum);
+}
+.demoLink:hover {
+  border-color: var(--plum);
+}
+.demoLink svg {
+  width: 25px;
+  height: 25px;
+}
+.demoInvite small {
+  display: block;
+  margin-top: 6px;
+}
+.demoBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 12px;
+  background: var(--note);
+  color: var(--plum);
+  border-bottom: 1px solid var(--lavender-edge);
+}
+.demoBar button {
+  padding: 6px 12px;
+}
+.demoBar .mint {
+  color: var(--plum);
+}
+@media (max-width: 540px) {
+  .demoBar {
+    gap: 4px;
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .demoBar span {
+    max-width: 10em;
+    margin-right: auto;
+  }
+  .demoBar button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+}

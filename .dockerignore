@@ -8,3 +8,7 @@
 !assets/
 !assets/**
 !package-lock.json
+!demo/
+!demo/recipes.js
+!demo/photos/
+!demo/photos/*.jpg

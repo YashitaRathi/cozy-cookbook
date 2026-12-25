@@ -75,6 +75,21 @@ http
         res.writeHead(403).end()
         return
       }
+      // Public static document. No account lookup, session creation or cookbook storage.
+      if (req.method === 'GET' && req.url.split('?')[0] === '/demo') {
+        const demo = readFileSync(new URL('./dist/demo.html', import.meta.url))
+        res
+          .writeHead(200, {
+            'Content-Type': 'text/html;charset=UTF-8',
+            'Cache-Control': 'no-store',
+            'Content-Security-Policy':
+              "connect-src 'none'; img-src data: blob:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+            'X-Content-Type-Options': 'nosniff',
+            'Referrer-Policy': 'no-referrer',
+          })
+          .end(demo)
+        return
+      }
       if (req.method === 'GET' && ['/pdf.mjs', '/pdf.worker.mjs', '/zip.mjs'].includes(req.url)) {
         const module = readFileSync(new URL('./dist' + req.url, import.meta.url))
         res

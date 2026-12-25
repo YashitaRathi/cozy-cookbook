@@ -10,6 +10,7 @@ function cookKey(r) {
   return 'cook:' + S.uid + ':' + r.id + ':' + (V(r).date || 0)
 }
 function progress(r) {
+  if (demoMode) return demoProgress.get(cookKey(r)) || {}
   try {
     return JSON.parse(localStorage.getItem(cookKey(r))) || {}
   } catch {
@@ -31,7 +32,7 @@ function recipeTools(r) {
         )
       : '') +
     B('Print', 'printDish(' + id + ')') +
-    (S.offline ? '' : B('Save offline', 'offerOffline(' + id + ')', 'bookmark')) +
+    (S.offline || demoMode ? '' : B('Save offline', 'offerOffline(' + id + ')', 'bookmark')) +
     '</div>'
   )
 }
@@ -70,6 +71,7 @@ function scaleLine(text, factor) {
 }
 let cooking
 function persistCook() {
+  if (demoMode) return demoProgress.set(cookKey(cooking.r), cooking.state)
   try {
     localStorage.setItem(cookKey(cooking.r), JSON.stringify(cooking.state))
   } catch {}
@@ -280,7 +282,7 @@ async function finishDish() {
   )
     return
   cooking.finishing = true
-  if (!S.offline && !navigator.onLine) {
+  if (!demoMode && !S.offline && !navigator.onLine) {
     cooking.finishing = false
     toast('Reconnect to finish cooking, or reopen a saved copy offline.')
     return
@@ -301,7 +303,8 @@ async function finishDish() {
     if (!S) return stopCooking()
   }
   try {
-    localStorage.removeItem(cookKey(r))
+    if (demoMode) demoProgress.delete(cookKey(r))
+    else localStorage.removeItem(cookKey(r))
   } catch {}
   stopCooking()
   pop(

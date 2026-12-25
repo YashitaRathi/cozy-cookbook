@@ -78,7 +78,7 @@ function detail(id, n, selected = 'ingredients') {
     : row(
         B('Add my own twist', 'edit(' + j + ',true)', 'copy', 'mint') +
           B('Save', 'collect(' + j + ')', 'bookmark') +
-          (!r.private && !v.private && n == null
+          (!demoMode && !r.private && !v.private && n == null
             ? B('Copy recipe link', 'copyRecipeLink(' + j + ')', 'copy')
             : '') +
           (r.mine ? B('Edit', 'edit(' + j + ')', 'pencil') : '') +

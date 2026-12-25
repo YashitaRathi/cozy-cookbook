@@ -93,7 +93,7 @@ function confirmDelete(id) {
     prompt.querySelector('button').disabled = true
     try {
       await api('deleteRecipe', null, id)
-      if (S && window.caches)
+      if (!demoMode && S && window.caches)
         caches
           .open(shelfCache)
           .then((cache) => cache.delete(snapshotKey(id)))

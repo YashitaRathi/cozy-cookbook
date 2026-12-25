@@ -182,7 +182,9 @@ function edit(id = '', fork = false, draft = null, saved = null) {
     '<h2>' +
       (fork ? 'Add my own twist' : id ? 'Edit recipe' : 'Write a recipe') +
       '</h2>' +
-      '<div class="draftInfo"><small role="status">Drafts save on this device only.</small>' +
+      '<div class="draftInfo"><small role="status">' +
+      (demoMode ? 'Drafts last for this demo only.' : 'Drafts save on this device only.') +
+      '</small>' +
       B('Drafts', 'openDrafts()', 'pencil', 'plain') +
       '</div>' +
       (!id ? importPanel(draft || (v.source ? v : null)) : '') +

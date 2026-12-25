@@ -9,7 +9,7 @@
     "build": "node build.js",
     "dev": "node build.js && node server.js",
     "start": "node server.js",
-    "test": "node build.js && node tests/login.mjs && node tests/screens.cjs && node tests/contrast.mjs && node tests/migration.mjs",
+    "test": "node build.js && node tests/login.mjs && node tests/screens.cjs && node tests/contrast.mjs && node tests/migration.mjs && node tests/demo.mjs",
     "format": "prettier --write build.js server.js src tests",
     "format:check": "prettier --check build.js server.js src tests",
     "demo": "node build.js && node demo/start.js"

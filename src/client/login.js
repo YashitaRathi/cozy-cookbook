@@ -1,3 +1,13 @@
+async function request(action, data, id) {
+  let s = await fetch('/api', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, data, id }),
+  })
+    .then((x) => x.json())
+    .catch(() => ({ error: 'Connection failed. Try again.' }))
+  return s
+}
 function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
   if (location.pathname !== '/login') {
     history.replaceState({ destination: location.pathname, recipe: location.hash }, '', '/login')
@@ -37,6 +47,14 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
      error
        ? B('Try again', 'startLogin()', '', 'primary')
        : `
+   ${
+     mode === 'login'
+       ? `<div class="demoInvite">
+     <a href="/demo" class="demoLink">${I('cookbook')} Explore Demo</a>
+     <small>Try a sample cookbook without an account.</small>
+   </div>`
+       : ''
+   }
    <form id="entryForm">
     ${
       signup || linking
