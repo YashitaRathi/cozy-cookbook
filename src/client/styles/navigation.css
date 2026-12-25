@@ -21,3 +21,49 @@
     inset: 0;
   }
 }
+
+@media screen and (max-width: 820px) {
+  html {
+    scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 900px) and (max-width: 1030px) {
+  nav {
+    gap: 10px;
+  }
+  nav button {
+    padding-inline: 10px;
+  }
+}
+@media screen and (min-width: 641px) and (max-width: 1100px) {
+  main > .between:has(.shelfActions) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .shelfActions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .shelfActions button {
+    padding-inline: 6px;
+    white-space: normal;
+  }
+}
+@media screen and (max-width: 640px) {
+  main:not(:has(.welcome)) {
+    padding-top: 18px;
+  }
+  .chips {
+    gap: 8px;
+  }
+  .chips button {
+    padding-inline: 12px;
+  }
+  .grid .body {
+    padding: 16px;
+  }
+  .shelfActions {
+    gap: 8px;
+  }
+}

@@ -5,6 +5,8 @@ RUN npm ci --include=dev --omit=optional --ignore-scripts --no-audit --no-fund
 COPY build.js ./
 COPY src ./src
 COPY assets ./assets
+COPY demo/recipes.js ./demo/recipes.js
+COPY demo/photos ./demo/photos
 RUN node build.js
 
 FROM node:24-alpine

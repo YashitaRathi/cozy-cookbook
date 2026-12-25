@@ -15,6 +15,7 @@ function previewPhoto(input) {
   preview.onerror = () => {
     URL.revokeObjectURL(url)
     preview.hidden = true
+    toast('Cannot preview this photo. Try a JPEG, PNG or WebP image.')
   }
   preview.src = url
 }

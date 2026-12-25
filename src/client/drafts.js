@@ -1,6 +1,7 @@
 // Keep unfinished text and File objects in the browser, keyed by account and draft.
 let draftDatabase
 function draftStore(mode, operation) {
+  if (demoMode) return Promise.resolve(operation(demoDrafts))
   draftDatabase ??= new Promise((resolve, reject) => {
     const request = indexedDB.open('cozy-recipe-drafts', 1)
     request.onupgradeneeded = () => {
@@ -101,7 +102,8 @@ function bindDraft(id, fork, saved, imported) {
         data: draftFields(form),
       }
       await draftStore('readwrite', (store) => store.put(record))
-      if (current === revision) status.textContent = 'Draft saved on this device.'
+      if (current === revision)
+        status.textContent = demoMode ? 'Draft saved for this demo.' : 'Draft saved on this device.'
       return true
     } catch {
       if (current === revision)
@@ -144,7 +146,11 @@ async function openDrafts() {
     if (S?.uid !== uid) return
     drafts.sort((a, b) => b.updated - a.updated)
     pop(
-      '<h2>Drafts</h2><p>Only on this browser. Clearing site data removes these drafts.</p>' +
+      '<h2>Drafts</h2><p>' +
+        (demoMode
+          ? 'Drafts last until you leave or refresh the demo.'
+          : 'Only on this browser. Clearing site data removes these drafts.') +
+        '</p>' +
         B('Write a recipe', 'edit()', 'plus', 'primary') +
         (drafts
           .map(

@@ -1,7 +1,8 @@
 function portrait(person) {
+  const initial = E(person.name[0].toUpperCase())
   return person.avatar
-    ? '<img loading="lazy" alt="" src="' + E(person.avatar) + '">'
-    : E(person.name[0].toUpperCase())
+    ? `<img loading="lazy" alt="" src="${E(person.avatar)}" data-initial="${initial}" onerror="this.replaceWith(this.dataset.initial)">`
+    : initial
 }
 function chefPage() {
   const cards = S.chefs
@@ -26,7 +27,7 @@ function chefPage() {
 }
 function profile() {
   pop(
-    `<h2>My profile</h2><p>Email <strong>${E(S.email || 'Sign out to link your email')}</strong></p>
+    `<h2>My profile</h2>${demoMode ? '<p>Sample profile · Changes last for this demo only.</p>' : `<p>Email <strong>${E(S.email || 'Sign out to link your email')}</strong></p>`}
  ${B('Getting started', 'openGuide()', 'book-open', 'mint guideLink')}
  <strong>Appearance</strong>${themePicker()}
  <form class="profileForm" onsubmit="event.preventDefault();saveProfile(this)">
@@ -44,7 +45,7 @@ function profile() {
       row(
         B('Nutrition', 'go(4)', 'chart-pie') +
           B('My Recipes', 'go(3,MY_RECIPES)', 'book-open') +
-          B('Sign out', 'signOut()'),
+          (demoMode ? B('Exit demo', 'exitDemo()') : B('Sign out', 'signOut()')),
       ),
   )
 }
@@ -60,8 +61,13 @@ function profilePreview(input) {
   if (!file) return
   const img = new Image(),
     url = URL.createObjectURL(file)
+  const initial = S.name[0].toUpperCase()
   img.alt = ''
-  img.onload = img.onerror = () => URL.revokeObjectURL(url)
+  img.onload = () => URL.revokeObjectURL(url)
+  img.onerror = () => {
+    URL.revokeObjectURL(url)
+    img.replaceWith(initial)
+  }
   img.src = url
   f.querySelector('.chefPortrait').replaceChildren(img)
   f.querySelector('[data-clear]').hidden = false

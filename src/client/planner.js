@@ -37,9 +37,9 @@ function planner() {
     ids = []
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + week * 7)
   const controls =
-    B('Previous', 'week--;render()', 'chevron-left') +
+    B('Previous', 'week--;render()', 'chevron-left', '', 'Previous week') +
     B('This week', 'week=0;render()', '', week === 0 ? 'mint' : '') +
-    B('Next', 'week++;render()', 'chevron-right') +
+    B('Next', 'week++;render()', 'chevron-right', '', 'Next week') +
     B('Nutrition', "weekNutrition('" + day(d) + "')", 'chart-pie') +
     B('Shop this week', 'shopWeek()', 'shopping-basket', 'primary')
   let html = panel('<div class="weekTools">' + controls + '</div>')
@@ -54,7 +54,13 @@ function planner() {
       .map((x, j) => {
         const r = find(x.id)
         if (r) ids.push(r.id)
-        const remove = B('Remove', "P.plan['" + k + "'].splice(" + j + ',1);save()', 'x')
+        const remove = B(
+          'Remove',
+          "P.plan['" + k + "'].splice(" + j + ',1);save()',
+          'x',
+          '',
+          'Remove ' + (r ? V(r).title : 'meal') + ' from ' + date,
+        )
         return (
           '<div class="mealRow"><span>' +
           E(recipeMeal(x)) +
@@ -201,7 +207,13 @@ function nutrition(k = day()) {
         ' × ' +
         E(x.amount) +
         '</span>' +
-        B('Remove', 'P.log.splice(' + P.log.indexOf(x) + ',1);save()', 'x') +
+        B(
+          'Remove',
+          'P.log.splice(' + P.log.indexOf(x) + ',1);save()',
+          'x',
+          '',
+          'Remove ' + x.v.title + ' from meal log',
+        ) +
         '</div>',
     )
     .join('')

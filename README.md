@@ -6,6 +6,12 @@ Cozy Cookbook is a full-stack web app for friends who share recipes and make the
 
 I built it around a question that comes up before dinner every day. **What can I cook with what I already have?** The app checks recipes against a personal pantry, shows how many ingredients are missing and turns a weekly menu into a shopping list. Checking off a purchase adds it to the pantry for next time.
 
+## Read and share a recipe
+
+Press Enter or Space on a recipe title to open the recipe. Tab moves separately to the favorite ribbon. In recipe details, use the left and right arrows to switch sections, or Home and End to jump to the first and last sections. Close the dialog with Escape.
+
+For a shared recipe, choose **Recipe options → Copy recipe link**. Recipients must sign in. The link opens the latest shared version and stops working when the recipe becomes private or unavailable. Private notes stay with each cook.
+
 ## Import a recipe
 
 Open **Write a recipe → Import recipe**. Choose one TXT, Markdown, DOCX or text-based PDF file (up to 10 MB and 15 PDF pages). Use **How to format your file** for a downloadable template. Put each ingredient and step on a separate line under **Ingredients** and **Steps**. Numbering steps helps keep wrapped instructions together.
@@ -35,6 +41,20 @@ I wanted the app to feel like a cookbook passed between friends. Wildflower illu
 The browser uses vanilla JavaScript, CSS and SVG. A Node.js server serves the app and its same-origin API. The server stores accounts and recipes in a JSON file and keeps compressed photos separately. A single server process owns the files. Nodemailer delivers one-time codes over Gmail SMTP with TLS.
 
 Each installation starts empty. Anyone can register, and every signed-in member can see shared recipes. Only the owner can edit or delete a recipe. Test fixtures stay out of the live cookbook.
+
+## Explore the demo
+
+Choose **Explore Demo** on the sign-in screen or share the site's `/demo` URL. No account is needed. Try cooking the pesto farfalle, shopping for the current week or checking off blueberries in the basket and finding them in the pantry.
+
+The public page bundles nine [sample photos](demo/photos), fictional cooks, illustrative nutrition values, seven planned meals, a pantry, a shopping basket and collections. Sample edits, drafts, uploads and cooking progress stay in memory for this visit. Refresh or use **Reset** to start over. Offline storage and account recipe links are unavailable in the demo.
+
+The static page excludes the login client and account API transport. It does not read the cookbook or set cookies. Its content security policy blocks network connections from the demo client. The normal sign-in flow and API permissions are unchanged. The existing Docker build includes this page without any additional environment variables.
+
+## Local testing with a temporary account
+
+With Node.js 22 or newer, run `npm ci` and then `npm run demo`. Open http://127.0.0.1:4175 in a private browser window and sign in with the temporary email and password printed in the terminal. A separate window keeps the session cookie apart from other local cookbooks on the same host.
+
+The demo runs the usual app against a fresh temporary directory with email delivery disabled. Stop it with Ctrl+C to discard the demo data. The launcher refuses to run in production. Docker excludes the local account launcher. The build uses only sample recipe data and photos for the public demo.
 
 ## Local development
 

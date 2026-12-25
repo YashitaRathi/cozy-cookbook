@@ -46,7 +46,9 @@ const guideSteps = [
     icon: 'bookmark',
     title: 'Keep a copy handy',
     steps: [
-      'Tap <b>Save offline</b> on a trusted device. Anyone using this browser offline can read the copy. Find it in <b>My Recipe Shelf → Offline recipes</b>.',
+      demoMode
+        ? 'Use <b>Reset</b> to start again with fresh samples. Changes stay in this demo tab.'
+        : 'Tap <b>Save offline</b> on a trusted device. Anyone using this browser offline can read the copy. Find it in <b>My Recipe Shelf → Offline recipes</b>.',
       'For a paper copy or PDF, open the recipe and tap <b>Print</b>.',
       'To revisit this guide, tap your profile picture or initial and choose <b>Getting started</b>.',
     ],

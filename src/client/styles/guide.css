@@ -128,7 +128,7 @@ dialog.welcomeGuide {
     width: calc(100% - clamp(32px, 10vw, 52px));
   }
   main:has(> .between + .tools) {
-    gap: 18px 12px;
+    gap: 12px;
   }
   main > .between:has(.chefLink) h1 {
     font-size: clamp(21px, 6.4vw, 30px);
@@ -139,7 +139,7 @@ dialog.welcomeGuide {
   }
   main > .between:has(+ .tools) .primary,
   .tools .mint {
-    height: 50px;
+    height: var(--control-height);
     gap: 8px;
   }
   .tools .search input {
@@ -156,30 +156,27 @@ dialog.welcomeGuide {
     scroll-snap-align: start;
   }
   .grid {
-    gap: 24px;
+    gap: 16px;
   }
   .grid .body,
   .basketPage .panel,
   .panel:has(.planDay),
   .stockForm.panel {
-    padding: clamp(16px, 5vw, 22px);
+    padding: clamp(16px, 5vw, 20px);
   }
   .grid .body h3 {
-    font-size: clamp(22px, 6.2vw, 28px);
+    font-size: clamp(20px, 5.6vw, 24px);
     line-height: 1.25;
   }
-  .grid .meta {
-    margin-block: 16px 20px;
-  }
   .grid .foot {
-    padding-top: 16px;
-    gap: 12px;
+    padding-top: var(--gap);
+    gap: var(--gap);
     flex-wrap: wrap;
   }
   .basketPage,
   .basketAdd,
   .stockForm {
-    gap: 18px;
+    gap: 14px;
   }
   .weekTools {
     gap: 12px 8px;
@@ -191,7 +188,7 @@ dialog.welcomeGuide {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-top: 20px;
+    margin-top: 12px;
   }
   main > .between .shelfActions button {
     min-height: 48px;
@@ -200,7 +197,7 @@ dialog.welcomeGuide {
     grid-column: 1 / -1;
   }
   main > .panel:has(.shelfBar) {
-    margin-block: 20px;
+    margin-block: 14px;
     padding: 12px;
   }
   .shelfBar {
@@ -233,7 +230,7 @@ dialog.welcomeGuide {
   }
   main > .panel + .tools {
     gap: 14px 0;
-    margin: 0 0 16px;
+    margin: 0 0 10px;
   }
 
   main > .panel + .tools .search,
@@ -245,7 +242,7 @@ dialog.welcomeGuide {
     justify-self: stretch;
   }
   main > .panel + .tools + .chips {
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
   dialog:not(.cookMode) {
     width: min(94vw, 520px);
@@ -308,6 +305,11 @@ dialog.welcomeGuide {
   }
   .weekTools button:nth-child(n + 4) svg {
     display: none;
+  }
+  .grid .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
   .grid .meta {
     column-gap: 8px;

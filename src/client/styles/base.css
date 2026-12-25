@@ -28,6 +28,10 @@
   --body: Nunito, sans-serif;
   --display: Playfair, serif;
   --gap: 12px;
+  --inset: clamp(16px, 2vw, 20px);
+  --section-gap: 24px;
+  --photo-ratio: 16 / 9;
+  --control-height: 50px;
   --radius: 12px;
   --card: 22px;
   --target: 44px;
@@ -100,14 +104,14 @@ textarea {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 12px 17px;
+  padding: 12px 16px;
   max-width: 100%;
 }
 button {
   cursor: pointer;
   font-size: 15px;
   font-weight: 500;
-  gap: 9px;
+  gap: 8px;
   justify-content: center;
   white-space: nowrap;
 }
@@ -134,8 +138,9 @@ nav .active {
 }
 .avatar {
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
+  width: var(--target);
+  height: var(--target);
+  flex: none;
   border: none;
   padding: 0;
   background: var(--lavender);
@@ -150,7 +155,8 @@ nav .active {
   border-color: var(--forest);
 }
 .primary {
-  padding: 13px 20px;
+  padding: 12px 16px;
+  font-weight: 700;
 }
 .mint {
   background: var(--mist);
@@ -177,7 +183,7 @@ h3 {
   justify-content: space-between;
 }
 .tools {
-  margin: 27px 0 19px;
+  margin: var(--section-gap) 0 16px;
 }
 .search {
   flex: 1;
@@ -210,8 +216,9 @@ h3 {
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 26px;
-  margin-top: 25px;
+  grid-auto-rows: 1fr;
+  gap: var(--section-gap);
+  margin-top: var(--section-gap);
 }
 article,
 .panel {
@@ -230,7 +237,8 @@ article:hover {
 }
 .cover {
   width: 100%;
-  aspect-ratio: 1.74;
+  aspect-ratio: var(--photo-ratio);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   background: var(--mist);
   display: grid;
   place-items: center;
@@ -251,7 +259,7 @@ article:hover {
 }
 .body,
 .panel {
-  padding: 19px 21px;
+  padding: var(--inset);
 }
 .meta,
 small {
@@ -260,7 +268,7 @@ small {
 }
 .meta {
   gap: 16px;
-  margin: 11px 0 16px;
+  margin: var(--gap) 0 16px;
   flex-wrap: wrap;
 }
 .meta svg,
@@ -299,12 +307,19 @@ small svg {
   flex-wrap: wrap;
 }
 dialog {
-  border: none;
-  padding: 28px;
+  border: 1px solid var(--oak-line);
+  padding: var(--section-gap);
   width: min(640px, 96vw);
   border-radius: var(--card);
   color: inherit;
   max-height: 91dvh;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+}
+@media screen {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 20%);
@@ -313,7 +328,7 @@ body:has(.deletePrompt[open]) dialog:not(.deletePrompt)::backdrop {
   background: transparent;
 }
 dialog .cover {
-  border-radius: 13px;
+  border-radius: var(--radius);
   margin-bottom: 16px;
 }
 label {
@@ -454,6 +469,7 @@ select {
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: 100%;
+    grid-auto-rows: auto;
   }
   .chips button {
     padding: 8px 13px;

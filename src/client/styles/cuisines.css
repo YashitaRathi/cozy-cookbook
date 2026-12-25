@@ -8,7 +8,7 @@
 }
 .cuisineField input {
   width: 100%;
-  padding-right: 42px;
+  padding-right: 46px;
 }
 .cuisineControl {
   position: relative;
@@ -20,7 +20,7 @@
   position: absolute;
   right: 1px;
   bottom: 2px;
-  width: 42px;
+  width: var(--target);
   height: 46px;
   font-size: 22px;
   padding: 0 0 8px;

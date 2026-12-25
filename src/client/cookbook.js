@@ -1,12 +1,22 @@
 const nav = ['Our Cookbook', 'Weekly Menu', 'Basket', 'My Recipe Shelf']
+function currentSection() {
+  return demoMode
+    ? new URLSearchParams(location.search).get('view') || sectionPaths[0]
+    : location.pathname
+}
+function sectionUrl(i) {
+  return demoMode ? '/demo' + (i ? '?view=' + sectionPaths[i] : '') : sectionPaths[i]
+}
 window.onpopstate = () => {
   if (cooking) stopCooking()
   if (S?.offline) return offlineShelf()
-  if (S) go(sectionId(location.pathname))
+  // Pasting a fragment in the current tab must refresh access just like a new visit.
+  if (location.hash?.startsWith('#recipe=')) return location.reload()
+  if (S) go(sectionId(currentSection()))
   else startLogin()
 }
 function go(i, folder = '') {
-  if (location.pathname !== sectionPaths[i]) history.pushState(null, '', sectionPaths[i])
+  if (currentSection() !== sectionPaths[i]) history.pushState(null, '', sectionUrl(i))
   page = i
   collection = folder
   q = ''
@@ -16,7 +26,7 @@ function go(i, folder = '') {
   scrollTo(0, 0)
 }
 function render() {
-  if (location.pathname !== sectionPaths[page]) history.replaceState(null, '', sectionPaths[page])
+  if (currentSection() !== sectionPaths[page]) history.replaceState(null, '', sectionUrl(page))
   const title = nav[page] || { 4: 'Nutrition', 6: 'My Pantry', 7: 'Popular Chefs' }[page]
   document.title = title + ' · Cozy Cookbook'
   $('header').innerHTML =
@@ -53,7 +63,7 @@ function render() {
         ? '<div class="shelfActions">' +
           writeRecipe +
           B('Drafts', 'openDrafts()', 'pencil') +
-          B('Offline recipes', 'offlineShelf()', 'book-open') +
+          (demoMode ? '' : B('Offline recipes', 'offlineShelf()', 'book-open')) +
           B('My Notes', 'myNotes()', 'pencil', 'mint') +
           '</div>'
         : writeRecipe
@@ -86,9 +96,10 @@ function render() {
 function cover(v) {
   return (
     '<div class=cover>' +
-    ((S.offline && /^data:image\/(webp|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(v.photo)) ||
+    (((S.offline || demoMode) &&
+      /^data:image\/(webp|jpeg);base64,[a-zA-Z0-9+/=]+$/.test(v.photo)) ||
     String(v.photo).match(/^\/(p|media)\/[a-z0-9-]+$/)
-      ? '<img loading=lazy src="' + v.photo + '" alt="">'
+      ? `<img loading="lazy" src="${v.photo}" alt="" onerror="this.outerHTML=I('chef-hat')">`
       : I('chef-hat')) +
     '</div>'
   )
@@ -116,7 +127,7 @@ function ribbon(r) {
     E(V(r).title) +
     '" title="' +
     (saved ? 'Remove from favorites' : 'Save to favorites') +
-    '" onclick="event.stopPropagation();favorite(\'' +
+    '" onclick="favorite(\'' +
     r.id +
     '\')">' +
     I('heart') +
@@ -149,14 +160,12 @@ function cards() {
           id = "'" + r.id + "'",
           name = v.by || r.creator
         return (
-          '<article tabindex=0 onkeydown="if(event.target===this&&event.key===\'Enter\')this.click()" onclick="detail(' +
-          id +
-          ')">' +
+          `<article data-recipe="${E(r.id)}">` +
           cover(v) +
-          ribbon(r) +
           '<div class=body><h3>' +
-          E(v.title) +
+          B(v.title, 'detail(' + id + ')', '', 'openRecipe') +
           '</h3>' +
+          ribbon(r) +
           recipeLabels(r, v) +
           meta(v) +
           '<div class=foot><small>' +

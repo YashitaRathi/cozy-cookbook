@@ -90,6 +90,7 @@ async function deleteReview(button) {
     await api('deleteReview', review, recipe)
     if (S && list.isConnected && D.open) {
       list.innerHTML = reviewList(find(recipe))
+      D.querySelector('#tab-reviews')?.focus()
       toast('Review deleted')
     }
   } catch {
@@ -101,8 +102,7 @@ async function review(d, id) {
     d.photo = await photo(d.file)
     delete d.file
     await api('review', d, id)
-    detail(id)
-    D.scrollTop = D.scrollHeight
+    if (S) detail(id, null, 'reviews')
   } catch (err) {
     toast(err.message || 'Could not save review')
   }
