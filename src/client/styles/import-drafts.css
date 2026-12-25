@@ -4,7 +4,7 @@
   background: var(--mist);
   border-radius: var(--radius);
   padding: 16px;
-  margin: 18px 0 22px;
+  margin: 12px 0 16px;
   overflow-wrap: anywhere;
 }
 .importPanel input[hidden],
@@ -13,6 +13,10 @@
 }
 .importPanel button {
   justify-self: start;
+}
+.importPanel summary {
+  min-height: var(--target);
+  padding-block: 10px;
 }
 .importPanel summary,
 .importPanel a {

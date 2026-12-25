@@ -148,3 +148,14 @@
     padding-inline: 6px;
   }
 }
+
+.dishPanel label:has(.ingredientCheck),
+#panel-utensils label {
+  min-height: var(--target);
+  padding-block: 8px;
+  margin-block: 0;
+  cursor: pointer;
+}
+.dishPanel label + .row {
+  margin-top: var(--gap);
+}

@@ -138,8 +138,9 @@ nav .active {
 }
 .avatar {
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
+  width: var(--target);
+  height: var(--target);
+  flex: none;
   border: none;
   padding: 0;
   background: var(--lavender);
@@ -312,6 +313,13 @@ dialog {
   border-radius: var(--card);
   color: inherit;
   max-height: 91dvh;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+}
+@media screen {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 20%);

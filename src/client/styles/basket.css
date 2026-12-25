@@ -323,3 +323,20 @@
   object-fit: cover;
   border-radius: 50%;
 }
+
+@media (max-width: 420px) {
+  .grocery label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+  .grocery label input {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+  .grocery label b {
+    grid-column: 2;
+    max-width: 100%;
+    justify-self: start;
+  }
+}

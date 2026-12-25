@@ -155,7 +155,7 @@ function drawStep() {
     last = n === steps.length - 1
   persistCook()
   const minutes = suggestedMinutes(step.text)
-  box.innerHTML = `<div class="cookSheet">
+  box.innerHTML = `<div class="cookSheet"><div class="cookContent">
     <div class="cookTop"><strong>${E(v.title)}</strong>${B('Exit', 'leaveCook()', 'x', 'plain', 'Exit cooking mode')}</div>
     <progress aria-label="Cooking progress" max="${steps.length}" value="${n + 1}"></progress>
     <section tabindex="-1" class="currentStep" aria-labelledby="stepNumber" aria-describedby="stepText"><b id="stepNumber">Step ${n + 1} of ${steps.length}</b>
@@ -168,7 +168,7 @@ function drawStep() {
     <div class="cookCount">${B('−', 'resizeDish(-1)', '', '', 'Decrease servings')}<b id="yieldCount" role="status"></b>${B('+', 'resizeDish(1)', '', '', 'Increase servings')}</div>
     <div id="scaledParts"></div><small>Only leading quantities scale. Check amounts in the instructions.</small></details>
     ${last && v.tips ? '<h3>Tips</h3><p class="recipeText">' + E(v.tips) + '</p>' : ''}
-    <small>Keep cooking mode open for timer alerts.</small>
+    <small>Keep cooking mode open for timer alerts.</small></div>
     <footer><div class="timerAlerts"></div>${n ? B('Back', 'moveStep(-1)', 'chevron-left') : ''}
     ${last ? B('Finish cooking', 'finishDish()', '', 'primary') : B('Next step', 'moveStep(1)', 'chevron-right', 'primary')}</footer></div>`
   resizeDish(0)

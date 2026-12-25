@@ -128,7 +128,7 @@ dialog.welcomeGuide {
     width: calc(100% - clamp(32px, 10vw, 52px));
   }
   main:has(> .between + .tools) {
-    gap: 18px 12px;
+    gap: 12px;
   }
   main > .between:has(.chefLink) h1 {
     font-size: clamp(21px, 6.4vw, 30px);
@@ -156,7 +156,7 @@ dialog.welcomeGuide {
     scroll-snap-align: start;
   }
   .grid {
-    gap: var(--section-gap);
+    gap: 16px;
   }
   .grid .body,
   .basketPage .panel,
@@ -176,7 +176,7 @@ dialog.welcomeGuide {
   .basketPage,
   .basketAdd,
   .stockForm {
-    gap: 18px;
+    gap: 14px;
   }
   .weekTools {
     gap: 12px 8px;
@@ -188,7 +188,7 @@ dialog.welcomeGuide {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-top: 20px;
+    margin-top: 12px;
   }
   main > .between .shelfActions button {
     min-height: 48px;
@@ -197,7 +197,7 @@ dialog.welcomeGuide {
     grid-column: 1 / -1;
   }
   main > .panel:has(.shelfBar) {
-    margin-block: 20px;
+    margin-block: 14px;
     padding: 12px;
   }
   .shelfBar {
@@ -230,7 +230,7 @@ dialog.welcomeGuide {
   }
   main > .panel + .tools {
     gap: 14px 0;
-    margin: 0 0 16px;
+    margin: 0 0 10px;
   }
 
   main > .panel + .tools .search,
@@ -242,7 +242,7 @@ dialog.welcomeGuide {
     justify-self: stretch;
   }
   main > .panel + .tools + .chips {
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
   dialog:not(.cookMode) {
     width: min(94vw, 520px);

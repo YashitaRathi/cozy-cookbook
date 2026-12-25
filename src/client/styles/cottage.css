@@ -284,3 +284,60 @@ h1 .berries {
     gap: 8px;
   }
 }
+
+.cookContent {
+  display: contents;
+}
+.cookCount button {
+  min-width: 48px;
+}
+.cookParts {
+  padding-block: 0;
+}
+.cookParts summary {
+  min-height: 48px;
+  padding-block: 12px;
+}
+.cookParts[open] {
+  padding-bottom: var(--gap);
+}
+.cookCount {
+  margin: 4px 0 10px;
+}
+#scaledParts label {
+  min-height: var(--target);
+  margin-block: 4px;
+}
+/* Keep navigation within thumb reach without covering the scrollable checklist. */
+@media screen and (max-width: 820px) {
+  .cookSheet {
+    height: 100dvh;
+    padding: 0;
+    gap: 0;
+  }
+  .cookContent {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 14px;
+    padding: max(12px, env(safe-area-inset-top)) clamp(18px, 5vw, 40px) 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 12px;
+  }
+  .cookContent > * {
+    flex-shrink: 0;
+  }
+  .cookSheet footer {
+    position: static;
+    padding: 10px clamp(18px, 5vw, 40px) max(12px, env(safe-area-inset-bottom));
+  }
+  .cookSheet footer button {
+    min-height: 54px;
+    padding-inline: 8px;
+  }
+  .cookTop .plain {
+    flex: none;
+  }
+}
