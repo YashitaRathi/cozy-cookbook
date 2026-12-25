@@ -1,6 +1,6 @@
 function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
   if (location.pathname !== '/login') {
-    history.replaceState({ destination: location.pathname }, '', '/login')
+    history.replaceState({ destination: location.pathname, recipe: location.hash }, '', '/login')
   }
   const forgot = mode === 'forgot'
   const signup = mode === 'register',
@@ -139,7 +139,9 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
         return
       }
       page = sectionId(history.state?.destination)
+      const link = history.state?.recipe
       await api('open')
+      openRecipeLink(link)
       scrollTo(0, 0)
       if (signup && S) openGuide()
     } catch {
@@ -171,7 +173,9 @@ async function startLogin() {
   }
   try {
     page = sectionId(history.state?.destination || location.pathname)
+    const link = history.state?.recipe || location.hash
     await api('open')
+    openRecipeLink(link)
     syncOffline()
   } catch {
     welcome({ error: 'Could not open your cookbook. Please try again.' })

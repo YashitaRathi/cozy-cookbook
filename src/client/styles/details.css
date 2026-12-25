@@ -1,0 +1,150 @@
+/* Stretch the title button over its card, below the independent favorite ribbon. */
+.grid .openRecipe {
+  display: block;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.openRecipe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card);
+}
+.grid article:has(.openRecipe:focus-visible) {
+  outline: 3px solid var(--purple);
+  outline-offset: 3px;
+}
+.grid article {
+  scroll-margin-block: 12px 100px;
+}
+.grid .mark:focus-visible {
+  box-shadow: inset 0 0 0 4px var(--on-ribbon);
+  outline: 2px solid var(--forest);
+}
+.dishIntro {
+  overflow-wrap: anywhere;
+}
+.dishIntro h2 {
+  font-size: clamp(23px, 5vw, 32px);
+  margin: 4px 0 12px;
+}
+.dishOverview {
+  clear: both;
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap);
+  margin-bottom: 8px;
+}
+.dishOverview .cover {
+  margin: 0;
+}
+.dishOverview .meta,
+.dishOverview .dishLabels {
+  margin: 0 0 6px;
+  gap: 6px;
+}
+.dishOverview .meta span + span {
+  padding-left: 6px;
+}
+.dishIntro .dishTools {
+  margin: var(--gap) 0;
+  gap: 8px;
+}
+.dishIntro .dishTools button {
+  padding: 8px 12px;
+}
+.dishIntro .dishActions {
+  padding: 0;
+  border-bottom: none;
+}
+.dishActions summary {
+  padding-block: 10px;
+}
+.dishActions[open] summary {
+  margin-bottom: 0;
+}
+.dishTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-block: 1px solid var(--oak-line);
+  padding: 6px 0;
+  background: var(--surface);
+  z-index: 2;
+}
+.dishTabs button {
+  flex: 1 1 auto;
+  padding: 6px 9px;
+  font-size: 14px;
+  color: var(--oak);
+  background: transparent;
+  border-color: transparent;
+}
+.dishTabs [aria-selected='true'] {
+  background: var(--oak-light);
+  border-color: var(--honey);
+  font-weight: 800;
+}
+.dishPanel {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.dishPanel[hidden] {
+  display: none;
+}
+.dishPanel h3:first-child {
+  margin: 0 0 12px;
+  font-size: 21px;
+}
+.dishPanel .privateNote {
+  margin: 0;
+}
+.dishNutrition {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px dotted var(--oak-line);
+  padding-top: var(--gap);
+  gap: var(--gap);
+}
+@media (min-height: 560px) {
+  .dishTabs {
+    position: sticky;
+    top: 0;
+  }
+  dialog:has(.dishTabs) {
+    scroll-padding-top: 120px;
+  }
+}
+.cookMode {
+  scroll-padding-bottom: 110px;
+}
+.currentStep:focus-visible,
+.dishPanel:focus-visible {
+  border-radius: 6px;
+  outline-offset: 4px;
+}
+@media (max-width: 480px) {
+  .dishOverview {
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+  .dishOverview .meta {
+    font-size: 13px;
+  }
+  .dishIntro .dishTools button {
+    padding-inline: 8px;
+  }
+  .dishTabs button {
+    padding-inline: 6px;
+  }
+}

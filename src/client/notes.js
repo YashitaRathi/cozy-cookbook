@@ -50,7 +50,7 @@ function myNotes() {
     '<h2>My Notes</h2><p>Only you can see these cooking notes.</p><div class="noteList">' +
       (ids.length
         ? ids.map((id) => noteCard(id, true)).join('')
-        : '<p>Open a recipe and save a note below Log meal to see it here.</p>') +
+        : '<p>Open a recipe and save a note under Private notes to see it here.</p>') +
       '</div>',
   )
 }

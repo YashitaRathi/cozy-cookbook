@@ -91,6 +91,7 @@ function stopCooking() {
   c.audio?.close().catch(() => {})
   c.lock?.release().catch(() => {})
   document.removeEventListener('visibilitychange', keepAwake)
+  c.box.close()
   c.box.remove()
   if (c.fullscreen && document.fullscreenElement === document.documentElement)
     document.exitFullscreen().catch(() => {})
@@ -101,7 +102,6 @@ function beginCook(id) {
     steps = instructions(v),
     base = Math.max(1, Number(v.serves) || 1)
   if (!steps.length) return
-  D.close()
   const box = document.createElement('dialog')
   box.className = 'cookMode'
   box.setAttribute('aria-label', 'Cooking mode')
@@ -127,10 +127,14 @@ function beginCook(id) {
   cooking.tick = setInterval(tickTimers, 500)
 }
 function leaveCook() {
-  const id = cooking.r.id
+  const { r } = cooking
   stopCooking()
-  if (S.offline) offlineDetail(id)
-  else detail(id)
+  // Keep unsaved notes, selected tabs and checked ingredients in the underlying dialog.
+  const tools = D.querySelector('.dishTools')
+  if (tools) {
+    tools.outerHTML = recipeTools(r)
+    D.querySelector('.dishTools .primary')?.focus()
+  }
 }
 // Start a range at the first check, and never mistake the plural s for seconds.
 function suggestedMinutes(text) {
@@ -152,16 +156,16 @@ function drawStep() {
   persistCook()
   const minutes = suggestedMinutes(step.text)
   box.innerHTML = `<div class="cookSheet">
-    <div class="cookTop"><strong>${E(v.title)}</strong>${B('Exit', 'leaveCook()', 'x', 'plain')}</div>
-    <progress max="${steps.length}" value="${n + 1}"></progress>
-    <section aria-live="polite"><b>Step ${n + 1} of ${steps.length}</b>
-    <p class="cookText">${E(step.text)}</p></section>
+    <div class="cookTop"><strong>${E(v.title)}</strong>${B('Exit', 'leaveCook()', 'x', 'plain', 'Exit cooking mode')}</div>
+    <progress aria-label="Cooking progress" max="${steps.length}" value="${n + 1}"></progress>
+    <section tabindex="-1" class="currentStep" aria-labelledby="stepNumber" aria-describedby="stepText"><b id="stepNumber">Step ${n + 1} of ${steps.length}</b>
+    <p class="cookText" id="stepText">${E(step.text)}</p></section>
     ${step.photo ? cover(step) : ''}
     <section class="cookTimer"><form onsubmit="event.preventDefault();startTimer(this.minutes.value)">
     <label>Minutes<input name="minutes" type="number" step="any" min="0.01" max="1440" placeholder="Set time" value="${minutes}" required></label>
     <button class="mint">${I('clock')} Start timer</button></form><div id="runningTimers"></div></section>
     <details class="cookParts" ${!n ? 'open' : ''}><summary>Ingredients · <span id="serveCount"></span> servings</summary>
-    <div class="cookCount">${B('−', 'resizeDish(-1)')}<b id="yieldCount"></b>${B('+', 'resizeDish(1)')}</div>
+    <div class="cookCount">${B('−', 'resizeDish(-1)', '', '', 'Decrease servings')}<b id="yieldCount" role="status"></b>${B('+', 'resizeDish(1)', '', '', 'Increase servings')}</div>
     <div id="scaledParts"></div><small>Only leading quantities scale. Check amounts in the instructions.</small></details>
     ${last && v.tips ? '<h3>Tips</h3><p class="recipeText">' + E(v.tips) + '</p>' : ''}
     <small>Keep cooking mode open for timer alerts.</small>
@@ -169,6 +173,7 @@ function drawStep() {
     ${last ? B('Finish cooking', 'finishDish()', '', 'primary') : B('Next step', 'moveStep(1)', 'chevron-right', 'primary')}</footer></div>`
   resizeDish(0)
   tickTimers()
+  box.querySelector('.currentStep').focus({ preventScroll: true })
   box.scrollTop = 0
 }
 function moveStep(by) {
@@ -207,6 +212,7 @@ function startTimer(minutes) {
   tickTimers()
 }
 function cancelTimer(n) {
+  cooking.box.querySelector('[name=minutes]').focus()
   delete cooking.state.timers[n]
   cooking.box.querySelector('.timerAlerts [data-step="' + n + '"]')?.remove()
   persistCook()
@@ -226,7 +232,7 @@ function tickTimers() {
           ' · <span id="clock' +
           n +
           '"></span></strong>' +
-          B('Clear', 'cancelTimer(' + n + ')', 'x', 'plain') +
+          B('Clear', 'cancelTimer(' + n + ')', 'x', 'plain', 'Clear timer for step ' + (+n + 1)) +
           '</div>',
       )
       .join('')

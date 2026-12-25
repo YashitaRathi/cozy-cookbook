@@ -11,7 +11,14 @@ const history = {
     this.replaceState(state, title, path)
   },
 }
-let el = { innerHTML: '', showModal() {}, close() {} }
+let el = {
+  querySelector: () => el,
+  focus() {},
+  setAttribute() {},
+  innerHTML: '',
+  showModal() {},
+  close() {},
+}
 vm.runInNewContext(
   'const icons=' +
     read('assets/icons.json') +

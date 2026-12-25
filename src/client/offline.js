@@ -82,12 +82,8 @@ async function offlineShelf() {
         .map((r) =>
           panel(
             row(
-              B(
-                V(r).title,
-                (S.offline ? 'offlineDetail' : 'detail') + "('" + r.id + "')",
-                'book-open',
-                'plain',
-              ) + B('Remove', "removeOffline('" + r.id + "')", 'trash-2'),
+              B(V(r).title, "detail('" + r.id + "')", 'book-open', 'plain') +
+                B('Remove', "removeOffline('" + r.id + "')", 'trash-2'),
             ),
           ),
         )
@@ -148,28 +144,6 @@ async function openOffline() {
   R = []
   await offlineShelf()
   for (const r of R || []) if (r.pending) P.cooked[r.id] = true
-}
-function offlineDetail(id) {
-  const r = find(id),
-    v = V(r)
-  pop(
-    '<h2>' +
-      E(v.title) +
-      '</h2>' +
-      recipeLabels(r, v) +
-      recipeIntro(v) +
-      cover(v) +
-      recipeTools(r) +
-      '<h3>Ingredients · ' +
-      E(v.serves) +
-      ' servings</h3>' +
-      ingredientRows(v) +
-      method(v) +
-      '<p>' +
-      macros(v) +
-      '</p>',
-    true,
-  )
 }
 function printTitle(title) {
   // The browser adds the PDF extension when saving through the print dialog.

@@ -5,6 +5,8 @@ if (!ribbon(R[0]).includes('aria-pressed="false"')) throw Error('Unsaved state')
 P.collections.Favorites.push(R[0].id)
 if (!ribbon(R[0]).includes('aria-pressed="true"')) throw Error('Saved state')
 go(0)
+if (!M.innerHTML.includes('class="openRecipe"') || M.innerHTML.includes('<article tabindex'))
+  throw Error('Recipe cards need a native open button')
 if (!M.innerHTML.includes("favorite('" + '11' + "')")) throw Error('Favorite action')
 go(2)
 if (!M.innerHTML.includes('Your basket is empty') || M.innerHTML.includes('Clear checked'))
@@ -115,6 +117,31 @@ myNotes()
 if (!D.innerHTML.includes('Use &lt;less> salt') || !D.innerHTML.includes('sticky'))
   throw Error('Existing private note')
 detail('11')
+for (const part of [
+  'Close recipe',
+  'Copy recipe link',
+  'tab-ingredients',
+  'tab-steps',
+  'tab-notes',
+  'tab-reviews',
+]) {
+  if (!D.innerHTML.includes(part)) throw Error('Missing recipe control ' + part)
+}
+const firstDish = find('11')
+firstDish.private = true
+detail('11')
+if (D.innerHTML.includes('Copy recipe link')) throw Error('Private recipe sharing')
+delete firstDish.private
+S.offline = true
+detail('11')
+if (
+  ['Copy recipe link', 'tab-notes', 'tab-reviews', 'Shopping basket', 'Log meal'].some((label) =>
+    D.innerHTML.includes(label),
+  ) ||
+  !D.innerHTML.includes('Cooking mode')
+)
+  throw Error('Offline recipe actions')
+delete S.offline
 edit()
 if (!D.innerHTML.includes('Save draft') || !D.innerHTML.includes('openDrafts()'))
   throw Error('Draft actions missing')

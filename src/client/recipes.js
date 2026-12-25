@@ -33,16 +33,20 @@ function utensilsFor(v) {
     ? v.utensils.filter((item) => typeof item === 'string' && item.trim())
     : []
 }
-function method(v) {
+function utensilsChecklist(v) {
   const items = utensilsFor(v)
-  const checklist = items.length
+  return items.length
     ? '<h3>Utensils needed</h3>' +
-      items
-        .map((item) => '<label class="recipeText"><input type="checkbox"> ' + E(item) + '</label>')
-        .join('')
+        items
+          .map(
+            (item) => '<label class="recipeText"><input type="checkbox"> ' + E(item) + '</label>',
+          )
+          .join('')
     : ''
+}
+function method(v, includeUtensils = true) {
   return (
-    checklist +
+    (includeUtensils ? utensilsChecklist(v) : '') +
     '<h3>Steps</h3><ol class="instructions">' +
     instructions(v)
       .map(

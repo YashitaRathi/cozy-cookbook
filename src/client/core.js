@@ -16,13 +16,13 @@ const $ = (s) => document.querySelector(s),
       .replaceAll('<', '&lt;')
       .replaceAll('"', '&quot;'),
   I = (x) => icons[x] || '',
-  B = (label, fn, icon = '', cls = '') =>
+  B = (label, fn, icon = '', cls = '', accessibleName = label || icon) =>
     '<button type=button class="' +
     cls +
     '" onclick="' +
     E(fn) +
     '" aria-label="' +
-    E(label || icon) +
+    E(accessibleName) +
     '">' +
     I(icon) +
     E(label) +
@@ -83,8 +83,28 @@ function formActions(label, secondary) {
 }
 function pop(x, recipe = false) {
   D.closedBy = recipe ? 'any' : 'closerequest'
-  D.innerHTML = B('', 'D.close()', 'x', 'close') + x
-  D.showModal()
+  if (!D.open) {
+    const opener = document.activeElement?.closest('article[data-recipe]')
+    const id = opener?.dataset.recipe
+    D.onclose = () => {
+      // Saving a note or review rebuilds the grid while the dialog is open.
+      if (
+        !D.open &&
+        id &&
+        !opener.isConnected &&
+        (D.contains(document.activeElement) || document.activeElement === document.body)
+      )
+        ($('article[data-recipe="' + id + '"] .openRecipe') || $('.search input'))?.focus()
+    }
+  }
+  D.innerHTML = B('', 'D.close()', 'x', 'close', recipe ? 'Close recipe' : 'Close dialog') + x
+  const heading = D.querySelector('h2')
+  if (heading) {
+    heading.id ||= 'dialogHeading'
+    D.setAttribute('aria-labelledby', heading.id)
+  } else D.removeAttribute('aria-labelledby')
+  if (!D.open) D.showModal()
+  D.querySelector('.close').focus({ preventScroll: true })
   D.scrollTop = 0
 }
 // Fallback for browsers without native dialog light dismissal.
@@ -112,6 +132,7 @@ function toast(x) {
   $('#toast')?.remove()
   let t = document.createElement('div')
   t.id = 'toast'
+  t.setAttribute('role', 'status')
   t.textContent = x
   ;(cooking?.box || (D.open ? D : document.body)).append(t)
   setTimeout(() => t.remove(), 2600)
@@ -141,7 +162,14 @@ async function api(action, data, id) {
   S = s
   P = s.p
   R = s.recipes
+  const favorite = document.activeElement?.closest('.grid .mark')
+  const card = favorite?.closest('article')
+  const next = card?.nextElementSibling || card?.previousElementSibling
   render()
+  if (card) {
+    const mark = (el) => el && $('article[data-recipe="' + el.dataset.recipe + '"] .mark')
+    ;(mark(card) || mark(next) || $('.search input'))?.focus()
+  }
 }
 async function save(msg) {
   await api('personal', { ...P, notes: undefined })

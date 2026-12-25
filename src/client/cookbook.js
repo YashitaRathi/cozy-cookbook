@@ -2,6 +2,8 @@ const nav = ['Our Cookbook', 'Weekly Menu', 'Basket', 'My Recipe Shelf']
 window.onpopstate = () => {
   if (cooking) stopCooking()
   if (S?.offline) return offlineShelf()
+  // Pasting a fragment in the current tab must refresh access just like a new visit.
+  if (location.hash?.startsWith('#recipe=')) return location.reload()
   if (S) go(sectionId(location.pathname))
   else startLogin()
 }
@@ -116,7 +118,7 @@ function ribbon(r) {
     E(V(r).title) +
     '" title="' +
     (saved ? 'Remove from favorites' : 'Save to favorites') +
-    '" onclick="event.stopPropagation();favorite(\'' +
+    '" onclick="favorite(\'' +
     r.id +
     '\')">' +
     I('heart') +
@@ -149,14 +151,12 @@ function cards() {
           id = "'" + r.id + "'",
           name = v.by || r.creator
         return (
-          '<article tabindex=0 onkeydown="if(event.target===this&&event.key===\'Enter\')this.click()" onclick="detail(' +
-          id +
-          ')">' +
+          `<article data-recipe="${E(r.id)}">` +
           cover(v) +
-          ribbon(r) +
           '<div class=body><h3>' +
-          E(v.title) +
+          B(v.title, 'detail(' + id + ')', '', 'openRecipe') +
           '</h3>' +
+          ribbon(r) +
           recipeLabels(r, v) +
           meta(v) +
           '<div class=foot><small>' +

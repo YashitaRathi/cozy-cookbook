@@ -6,6 +6,12 @@ Cozy Cookbook is a full-stack web app for friends who share recipes and make the
 
 I built it around a question that comes up before dinner every day. **What can I cook with what I already have?** The app checks recipes against a personal pantry, shows how many ingredients are missing and turns a weekly menu into a shopping list. Checking off a purchase adds it to the pantry for next time.
 
+## Read and share a recipe
+
+Press Enter or Space on a recipe title to open the recipe. Tab moves separately to the favorite ribbon. In recipe details, use the left and right arrows to switch sections, or Home and End to jump to the first and last sections. Close the dialog with Escape.
+
+For a shared recipe, choose **Recipe options → Copy recipe link**. Recipients must sign in. The link opens the latest shared version and stops working when the recipe becomes private or unavailable. Private notes stay with each cook.
+
 ## Import a recipe
 
 Open **Write a recipe → Import recipe**. Choose one TXT, Markdown, DOCX or text-based PDF file (up to 10 MB and 15 PDF pages). Use **How to format your file** for a downloadable template. Put each ingredient and step on a separate line under **Ingredients** and **Steps**. Numbering steps helps keep wrapped instructions together.

@@ -1,6 +1,7 @@
 export default [
   {
     title: 'Basil Pesto Farfalle',
+    utensils: ['Saucepan', 'Colander'],
     image: '1473093295043-cdd812d0e601',
     cuisine: 'Italian',
     meal: 'Main Course',
