@@ -43,7 +43,30 @@ const initial = await call('open', null, a)
 const other = await call('open', null, b)
 assert(initial.demo && other.demo && initial.uid !== other.uid)
 assert.equal(initial.email, '')
-assert(initial.recipes.length >= 6 && initial.p.pantry.length && Object.keys(initial.p.plan).length)
+assert.equal(initial.recipes.length, 11)
+assert(initial.p.pantry.length && Object.keys(initial.p.plan).length)
+const imported = initial.recipes.slice(0, 4).map((recipe) => recipe.versions.at(-1))
+assert.deepEqual(
+  imported.map((recipe) => recipe.title),
+  ['Kanda batata poha', 'Malai kofta', 'Eggless Christmas fruit cake', 'Chole tikki chaat'],
+)
+assert.deepEqual(
+  imported.map((recipe) => recipe.serves),
+  [2, 4, 8, 4],
+)
+assert(
+  imported.every(
+    (recipe) =>
+      recipe.veg &&
+      recipe.sourceUrl.startsWith('https://www.indianhealthyrecipes.com/') &&
+      recipe.parts.length &&
+      recipe.instructions.length,
+  ),
+)
+assert(initial.p.collections['Indian favorites'].length === 4)
+assert(imported[1].parts.some((p) => p.section))
+assert(imported[0].parts.some((p) => p.optional))
+
 assert(initial.chefs.length)
 assert(initial.recipes.some((r) => r.mine))
 const saved = await call('save', { title: 'My demo-only soup', cuisine: 'Indian' }, a)
