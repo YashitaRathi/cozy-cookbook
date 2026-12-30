@@ -134,8 +134,11 @@ async function api(action, data, id) {
   }
   if (s.key) return s.key
   if (s.login) {
+    const message = S?.demo
+      ? 'Your demo session ended. Start a new demo or sign in.'
+      : 'Please sign in again.'
     await clearOffline()
-    welcome(s, 'Please sign in again.')
+    welcome(s, message)
     return
   }
   S = s
