@@ -60,6 +60,10 @@ function restoreDraftPhotos(form, data) {
 function bindDraft(id, fork, saved, imported) {
   const form = D.querySelector('.recipeEditor').closest('form')
   const status = D.querySelector('.draftInfo small')
+  if (S.demo) {
+    status.textContent = 'Local drafts are available with your own account.'
+    return
+  }
   const uid = S.uid
   const key =
     saved?.key || crypto.randomUUID?.() || crypto.getRandomValues(new Uint32Array(4)).join('-')
@@ -115,6 +119,7 @@ function bindDraft(id, fork, saved, imported) {
 }
 
 async function keepDraft(form) {
+  if (S.demo) return toast('Local drafts are available with your own account.')
   if (!form.saveLocal || !(await form.saveLocal()))
     return toast('Could not save this draft on this device.')
   if (form.isConnected && D.open) {
@@ -135,6 +140,7 @@ async function finishDraft(form) {
 }
 
 async function openDrafts() {
+  if (S.demo) return toast('Local drafts are available with your own account.')
   const uid = S.uid
   const editor = D.open && D.querySelector('.recipeEditor')?.closest('form')
   if (editor?.dataset?.changed && !(await editor.saveLocal?.()))
