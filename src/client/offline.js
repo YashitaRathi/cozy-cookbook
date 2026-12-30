@@ -9,6 +9,7 @@ async function clearOffline() {
   } catch {}
 }
 function offerOffline(id) {
+  if (S.demo) return toast('Offline saving is available with your own account.')
   pop(
     '<h2>Save offline?</h2><p>Keep a copy of ' +
       E(V(find(id)).title) +
