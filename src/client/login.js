@@ -82,6 +82,18 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
      ${legacy && mode === 'login' ? B('Already have a username? Link your email', "welcome({mode:'linkEmail',legacy:true})", '', 'plain') : ''}
    </div>`
    }
+   ${
+     !error && mode === 'login'
+       ? `
+    <section class="demoEntry" aria-labelledby="demoTitle">
+      <h2 id="demoTitle">Just looking around?</h2>
+      <p>Try a sample cookbook with recipes, a weekly menu, and your own pantry.</p>
+      <button type="button" class="demoButton" onclick="startDemo(this)">${I('book-open')} Explore the demo</button>
+      <small>No account needed · Changes are temporary</small>
+      <p id="demoStatus" role="alert"></p>
+    </section>`
+       : ''
+   }
   </div></section>`
   if (error) return
   const resend = $('#resend'),
@@ -105,6 +117,8 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
     if (checking) data.code = code.value.trim()
     if (forgot && !checking) delete data.password
     resend.disabled = button.disabled = true
+    const demoButton = $('.demoButton')
+    if (demoButton) demoButton.disabled = true
     $('#entryError').textContent = ''
     try {
       const result = await request(forgot && checking ? 'recover' : mode, data)
@@ -146,7 +160,32 @@ function welcome({ mode = 'login', legacy = false, error } = {}, message = '') {
       startLogin()
     } finally {
       resend.disabled = button.disabled = false
+      if (demoButton) demoButton.disabled = false
     }
+  }
+}
+async function startDemo(button) {
+  const status = $('#demoStatus')
+  const controls = Array.from(M.querySelectorAll('button,input'))
+  const disabled = controls.map((control) => control.disabled)
+  controls.forEach((control) => (control.disabled = true))
+  button.textContent = 'Opening the cookbook…'
+  status.textContent = ''
+  try {
+    const result = await request('demo')
+    if (!result.signedIn) {
+      status.textContent = result.error || 'Could not open the demo. Please try again.'
+      return
+    }
+    await clearOffline()
+    page = 0
+    await api('open')
+    scrollTo(0, 0)
+  } catch {
+    status.textContent = 'Could not open the demo. Please try again.'
+  } finally {
+    controls.forEach((control, i) => (control.disabled = disabled[i]))
+    button.innerHTML = I('book-open') + ' Explore the demo'
   }
 }
 function togglePassword(button) {
