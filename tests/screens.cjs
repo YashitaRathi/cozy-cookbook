@@ -24,6 +24,7 @@ vm.runInNewContext(
   {
     location,
     history,
+    URL,
     document: { documentElement: { dataset: { preference: 'system' } }, querySelector: () => el },
     scrollTo() {},
     window: {},
