@@ -198,3 +198,62 @@ main:has(.welcome) {
   display: block;
   text-align: left;
 }
+
+.demoEntry {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px dashed var(--edge);
+  border-radius: 16px;
+  background: var(--mist);
+}
+.demoEntry h2 {
+  font-size: 23px;
+  color: var(--ink);
+}
+.entry .demoEntry p {
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.demoEntry .demoButton {
+  min-height: 44px;
+  width: 100%;
+  border-color: var(--forest);
+  color: var(--forest);
+  font-weight: 800;
+  white-space: normal;
+}
+.demoEntry .demoButton:hover {
+  background: var(--forest);
+  color: var(--on-action);
+}
+.demoEntry small {
+  font-size: 12px;
+}
+.demoEntry #demoStatus:empty {
+  display: none;
+}
+.demoNotice {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: var(--mist);
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  padding: 8px 16px;
+  font-size: 14px;
+}
+.demoNotice button {
+  min-height: 44px;
+  flex: none;
+  padding: 6px 12px;
+}
+@media (max-width: 500px) {
+  .demoNotice {
+    justify-content: space-between;
+    font-size: 12px;
+  }
+}
