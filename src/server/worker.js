@@ -1,5 +1,6 @@
 import { challenge } from '../../src/server/mail.js'
 import { popularChefs } from './chefs.js'
+import { createDemo, findDemo, closeDemo } from './demo.js'
 import {
   assignLoginNames,
   cleanName,
@@ -31,16 +32,54 @@ export default {
       return new Response(html, {
         headers: { 'Content-Type': 'text/html;charset=UTF-8', 'Cache-Control': 'no-store' },
       })
+    const isApi =
+      path === '/api' &&
+      req.method === 'POST' &&
+      req.headers.get('content-type') === 'application/json' &&
+      (!req.headers.has('origin') || req.headers.get('origin') === url.origin)
+    if (!isApi && !path.startsWith('/media/')) return new Response('', { status: 403 })
+    const payload = isApi ? await req.json() : {}
+    const { action: a, id, data: d } = payload
+    const token = req.headers
+      .get('cookie')
+      ?.match(/(?:^|;\s*)cozy_portfolio=((?:demo-)?[a-f0-9-]{36})(?:;|$)/)?.[1]
+    const now = Date.now()
+    const attrs =
+      '; Path=/; HttpOnly; SameSite=Strict' + (url.protocol === 'https:' ? '; Secure' : '')
+    const demoReply = (data, cookie = '') =>
+      Response.json(data, {
+        headers: { 'Cache-Control': 'no-store', ...(cookie ? { 'Set-Cookie': cookie } : {}) },
+      })
+    if (a === 'demo') {
+      if (token?.startsWith('demo-')) closeDemo(token)
+      const fresh = await createDemo(now)
+      return fresh
+        ? demoReply({ signedIn: true }, 'cozy_portfolio=' + fresh + attrs + '; Max-Age=3600')
+        : demoReply({ error: 'The demo is busy. Please try again later.' })
+    }
+    const demoToken = token?.startsWith('demo-')
+    const demo = demoToken && findDemo(token, now)
+    if (demoToken && a === 'logout') {
+      closeDemo(token)
+      return demoReply({ login: true }, 'cozy_portfolio=; Max-Age=0' + attrs)
+    }
+    if (demoToken && !demo) {
+      if (!isApi) return new Response('', { status: 401 })
+      return demoReply({ login: true, signedIn: false }, 'cozy_portfolio=; Max-Age=0' + attrs)
+    }
+    if (demo) {
+      if (['register', 'login', 'linkEmail', 'forgot', 'recover'].includes(a))
+        return demoReply({ error: 'Exit the demo before signing into or creating an account.' })
+      if (a === 'upload')
+        return demoReply({ error: 'Photo uploads are available with your own account.' })
+      b = demo.bucket
+    }
     const obj = await b.get('book'),
       db = obj ? await obj.json() : { users: [], recipes: [] }
     const users = db.users,
-      rs = db.recipes,
-      now = Date.now()
+      rs = db.recipes
     assignLoginNames(users)
     db.sessions = (db.sessions || []).filter((s) => s.until > now)
-    const token = req.headers
-      .get('cookie')
-      ?.match(/(?:^|;\s*)cozy_portfolio=([a-f0-9-]{36})(?:;|$)/)?.[1]
     const key = token ? await digest(token) : null
     const session = db.sessions.find((s) => s.key === key)
     let u = users.find((x) => x.uid === session?.uid && x.email && x.verified && !x.disabled)
@@ -73,27 +112,17 @@ export default {
           })
         : new Response('', { status: 404 })
     }
-    if (
-      path != '/api' ||
-      req.method !== 'POST' ||
-      req.headers.get('content-type') !== 'application/json' ||
-      (req.headers.has('origin') && req.headers.get('origin') !== url.origin)
-    )
-      return new Response('', { status: 403 })
     let cookie = ''
     const json = (x) =>
       Response.json(x, {
         headers: { 'Cache-Control': 'no-store', ...(cookie ? { 'Set-Cookie': cookie } : {}) },
       })
     const bad = (error) => json({ error })
-    const { action: a, id, data: d } = await req.json()
     let r = rs.find((x) => x.id === id && visible(x))
     const write = () =>
       b.put('book', JSON.stringify(db), {
         onlyIf: obj ? { etagMatches: obj.etag } : { etagDoesNotMatch: '*' },
       })
-    const attrs =
-      '; Path=/; HttpOnly; SameSite=Strict' + (url.protocol === 'https:' ? '; Secure' : '')
     if (a === 'identify')
       return json({ legacy: users.some((x) => !x.email && !x.disabled), signedIn: !!u })
     if (a === 'logout') {
@@ -431,11 +460,12 @@ export default {
       return bad('Another update arrived. Refresh and retry.')
     return json({
       uid,
+      ...(demo ? { demo: true } : {}),
       avatar: u.avatar || '',
       bio: u.bio || '',
       chefs: popularChefs(users, rs),
       name: u.name,
-      email: u.email,
+      email: demo ? '' : u.email,
       news: u.news,
       p: u.personal,
       recipes: rs
