@@ -49,6 +49,10 @@ The development server binds to loopback only. Sessions expire after 12 hours or
 
 Local data and password hashes live in the ignored `.portfolio-data/` folder. Back it up privately. Do not commit it or expose the development server to the internet.
 
+## Try the demo
+
+Choose **Explore the demo** on the sign-in screen to open a fresh sample cookbook without an account or email code. Try the recipe editor, favorites, weekly menu, basket and pantry. Each demo session is isolated in server memory, expires after one hour or on sign-out, and never reads or writes production cookbook data. Photo uploads, saved offline copies and local drafts require a regular account. The server limits concurrent demo sessions and their size.
+
 ## Signing in
 
 Sign in with your email address and password. Email addresses are case-insensitive and used as login identifiers. New members verify their address with a six-digit email code. Existing members verify once at the next sign-in. Use **Forgot password?** with a verified address to set a new password and end all active sessions. Codes expire after ten minutes, five incorrect attempts or a server restart. Request another after one minute.
