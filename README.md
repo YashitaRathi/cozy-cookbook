@@ -51,7 +51,7 @@ Local data and password hashes live in the ignored `.portfolio-data/` folder. Ba
 
 ## Try the demo
 
-Choose **Explore the demo** on the sign-in screen to open a fresh sample cookbook without an account or email code. Try the recipe editor, favorites, weekly menu, basket and pantry. Each demo session is isolated in server memory, expires after one hour or on sign-out, and never reads or writes production cookbook data. Photo uploads, saved offline copies and local drafts require a regular account. The server limits concurrent demo sessions and their size.
+Choose **Explore the demo** on the sign-in screen to open a fresh sample cookbook without an account or email code. Try the recipe editor, favorites, weekly menu, basket and pantry. The sample collection includes four adaptations inspired by Swasthi’s Recipes, with links to the originals on each recipe. Each demo session is isolated in server memory, expires after one hour or on sign-out, and never reads or writes production cookbook data. Photo uploads, saved offline copies and local drafts require a regular account. The server limits concurrent demo sessions and their size.
 
 ## Signing in
 
