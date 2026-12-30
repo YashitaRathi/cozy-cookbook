@@ -306,3 +306,9 @@ try {
   rejected = e instanceof RecipeFileError
 }
 if (!rejected) throw Error('Missing instructions accepted')
+
+welcome()
+if (!M.innerHTML.includes('Explore the demo') || !M.innerHTML.includes('startDemo(this)'))
+  throw Error('Demo entry missing')
+welcome({ mode: 'register' })
+if (M.innerHTML.includes('Explore the demo')) throw Error('Demo entry appears during registration')
