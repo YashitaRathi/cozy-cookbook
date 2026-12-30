@@ -37,7 +37,7 @@ const html = read('src/client/index.html')
 const revision = createHash('sha256').update(html).digest('hex').slice(0, 16)
 const worker = '// UI ' + revision + '\n' + read('src/client/sw.js')
 mkdirSync('dist/server', { recursive: true })
-for (const file of ['accounts.js', 'chefs.js']) {
+for (const file of ['accounts.js', 'chefs.js', 'demo.js']) {
   copyFileSync('src/server/' + file, 'dist/server/' + file)
 }
 // These browser modules load only when someone selects a Word document or PDF.

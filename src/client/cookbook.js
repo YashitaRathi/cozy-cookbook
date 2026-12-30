@@ -41,7 +41,12 @@ function render() {
         portrait(S) +
         '</button>',
     ) +
-    '</div>'
+    '</div>' +
+    (S.demo
+      ? '<aside class="demoNotice"><span><strong>Demo mode</strong> · Your sample cookbook is temporary.</span>' +
+        B('Exit demo', 'signOut()', 'x') +
+        '</aside>'
+      : '')
   if (page === 7) return chefPage()
   if (page === 6) return pantryPage()
   if (page === 2) return shopping()

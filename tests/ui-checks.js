@@ -306,3 +306,18 @@ try {
   rejected = e instanceof RecipeFileError
 }
 if (!rejected) throw Error('Missing instructions accepted')
+
+welcome()
+if (!M.innerHTML.includes('Explore the demo') || !M.innerHTML.includes('startDemo(this)'))
+  throw Error('Demo entry missing')
+welcome({ mode: 'register' })
+if (M.innerHTML.includes('Explore the demo')) throw Error('Demo entry appears during registration')
+
+const sourceRecipeUrl = 'https://www.indianhealthyrecipes.com/poha-recipe-kanda-batata-poha/'
+if (!recipeIntro({ sourceUrl: sourceRecipeUrl }).includes('href="' + sourceRecipeUrl + '"'))
+  throw Error('Original recipe link missing')
+if (
+  recipeSource({ sourceUrl: 'javascript:alert(1)' }) ||
+  recipeSource({ sourceUrl: 'https://example.com/' })
+)
+  throw Error('Unexpected source link')

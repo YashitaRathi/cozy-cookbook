@@ -20,12 +20,34 @@ function categoryChoice(name, values, value) {
   return sel(name, values, value, { required: true })
 }
 
+function recipeSource(v) {
+  if (typeof v.sourceUrl !== 'string') return ''
+  try {
+    const url = new URL(v.sourceUrl)
+    if (
+      url.protocol !== 'https:' ||
+      url.hostname !== 'www.indianhealthyrecipes.com' ||
+      url.username ||
+      url.password
+    )
+      return ''
+    return (
+      '<p class="recipeText"><small>Recipe inspiration: <a href="' +
+      E(url.href) +
+      '" target="_blank" rel="noopener noreferrer">Swasthi’s Recipes · open original recipe</a></small></p>'
+    )
+  } catch {
+    return ''
+  }
+}
+
 function recipeIntro(v) {
   return (
     (v.description ? '<p class="recipeText">' + E(v.description) + '</p>' : '') +
     (v.cook != null
       ? '<small>Prep ' + E(v.prep) + ' min · Cooking ' + E(v.cook) + ' min</small>'
-      : '')
+      : '') +
+    recipeSource(v)
   )
 }
 function utensilsFor(v) {
